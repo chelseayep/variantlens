@@ -1,6 +1,18 @@
 package-lock.json
 node_modules/
 
-public/*
-!public/index.html
 docs/*.pdf
+
+# python (inference service)
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# model weights / caches are mounted as docker volumes, never committed
+.cache/
+*.pt
+*.safetensors
+
+.env
+.env.local
