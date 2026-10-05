@@ -1,0 +1,85 @@
+# Development stack: `docker compose up --build`
+name: variant-explorer
+
+services:
+  mongo:
+    image: mongo:7
+    restart: unless-stopped
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo-data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping')"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+
+  inference:
+    build:
+      context: ./inference
+      target: dev
+    restart: unless-stopped
+    environment:
+      HF_HOME: /cache/huggingface
+      ESM_MODEL: ${ESM_MODEL:-facebook/esm2_t33_650M_UR50D}
+      TORCH_NUM_THREADS: ${TORCH_NUM_THREADS:-4}
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./inference:/srv
+      - hf-cache:/cache
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - import urllib.request; urllib.request.urlopen('http://localhost:8000/health')
+      interval: 15s
+      timeout: 10s
+      retries: 5
+      start_period: 300s
+
+  server:
+    build:
+      context: ./server
+      target: dev
+    restart: unless-stopped
+    environment:
+      NODE_ENV: development
+      PORT: 4000
+      MONGO_URI: mongodb://mongo:27017/variant_explorer
+      INFERENCE_URL: http://inference:8000
+      NCBI_TOOL: it5007-variant-explorer
+      NCBI_EMAIL: ${NCBI_EMAIL:?copy .env.example to .env and set a real contact address}
+    ports:
+      - "4000:4000"
+    volumes:
+      - ./server:/app
+      - /app/node_modules
+    depends_on:
+      mongo:
+        condition: service_healthy
+      inference:
+        condition: service_started
+
+  client:
+    build:
+      context: ./client
+      target: dev
+    restart: unless-stopped
+    environment:
+      # Browser talks to localhost; Vite's dev proxy talks to the compose network.
+      VITE_API_PROXY_TARGET: http://server:4000
+    ports:
+      - "5173:5173"
+    volumes:
+      - ./client:/app
+      - /app/node_modules
+    depends_on:
+      - server
+
+volumes:
+  mongo-data:
+  hf-cache:

@@ -1,0 +1,14 @@
+__pycache__
+*.py[cod]
+.venv
+venv
+tests
+.pytest_cache
+.env
+Dockerfile
+.dockerignore
+.DS_Store
+
+# weights live in the hf-cache volume, never in the build context
+*.pt
+*.safetensors
