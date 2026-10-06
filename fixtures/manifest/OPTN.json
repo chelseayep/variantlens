@@ -1,0 +1,51 @@
+{
+  "accession": "Q96CV9",
+  "gene": "OPTN",
+  "capturedAt": "2026-10-06T12:53:57.235Z",
+  "regenerate": "FIXTURE_ACCESSION=Q96CV9 FIXTURE_GENE=OPTN node scripts/capture_fixtures.js",
+  "clinvarMax": 1500,
+  "files": [
+    {
+      "file": "uniprot/Q96CV9.json",
+      "bytes": 23561,
+      "source": "UniProt",
+      "url": "https://rest.uniprot.org/uniprotkb/Q96CV9?fields=accession,id,protein_name,gene_names,organism_name,length,sequence,ft_domain,ft_region,ft_binding,ft_act_site,ft_site,ft_mod_res,ft_transmem,ft_coiled,ft_motif,cc_function,cc_subcellular_location,xref_refseq,xref_pdb&format=json"
+    },
+    {
+      "file": "alphafold/Q96CV9.prediction.json",
+      "bytes": 3056,
+      "source": "AlphaFold DB",
+      "url": "https://alphafold.ebi.ac.uk/api/prediction/Q96CV9"
+    },
+    {
+      "file": "alphafold/Q96CV9.cif",
+      "bytes": 542830,
+      "source": "AlphaFold DB",
+      "url": "https://alphafold.ebi.ac.uk/files/AF-Q96CV9-F1-model_v6.cif"
+    },
+    {
+      "file": "alphafold/Q96CV9.alphamissense.csv",
+      "bytes": 207513,
+      "source": "AlphaMissense (via AlphaFold DB)",
+      "url": "https://alphafold.ebi.ac.uk/files/AF-Q96CV9-F1-aa-substitutions.csv"
+    },
+    {
+      "file": "clinvar/OPTN.esearch.json",
+      "bytes": 8735,
+      "source": "ClinVar",
+      "url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?db=clinvar&retmode=json&tool=it5007-variant-explorer&email=group4%40example.com&term=OPTN%5Bgene%5D%20AND%20single_gene%5Bprop%5D&retmax=1500"
+    },
+    {
+      "file": "clinvar/OPTN.variants.json",
+      "bytes": 2301803,
+      "source": "ClinVar",
+      "url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esummary.fcgi?db=clinvar&id=..."
+    },
+    {
+      "file": "gnomad/OPTN.variants.json",
+      "bytes": 852581,
+      "source": "gnomAD v4 GraphQL",
+      "url": "https://gnomad.broadinstitute.org/api"
+    }
+  ]
+}

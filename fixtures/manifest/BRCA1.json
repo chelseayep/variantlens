@@ -1,0 +1,51 @@
+{
+  "accession": "P38398",
+  "gene": "BRCA1",
+  "capturedAt": "2026-10-06T12:54:28.882Z",
+  "regenerate": "FIXTURE_ACCESSION=P38398 FIXTURE_GENE=BRCA1 node scripts/capture_fixtures.js",
+  "clinvarMax": 1500,
+  "files": [
+    {
+      "file": "uniprot/P38398.json",
+      "bytes": 48491,
+      "source": "UniProt",
+      "url": "https://rest.uniprot.org/uniprotkb/P38398?fields=accession,id,protein_name,gene_names,organism_name,length,sequence,ft_domain,ft_region,ft_binding,ft_act_site,ft_site,ft_mod_res,ft_transmem,ft_coiled,ft_motif,cc_function,cc_subcellular_location,xref_refseq,xref_pdb&format=json"
+    },
+    {
+      "file": "alphafold/P38398.prediction.json",
+      "bytes": 5666,
+      "source": "AlphaFold DB",
+      "url": "https://alphafold.ebi.ac.uk/api/prediction/P38398"
+    },
+    {
+      "file": "alphafold/P38398.cif",
+      "bytes": 1725228,
+      "source": "AlphaFold DB",
+      "url": "https://alphafold.ebi.ac.uk/files/AF-P38398-F1-model_v6.cif"
+    },
+    {
+      "file": "alphafold/P38398.alphamissense.csv",
+      "bytes": 683528,
+      "source": "AlphaMissense (via AlphaFold DB)",
+      "url": "https://alphafold.ebi.ac.uk/files/AF-P38398-F1-aa-substitutions.csv"
+    },
+    {
+      "file": "clinvar/BRCA1.esearch.json",
+      "bytes": 26062,
+      "source": "ClinVar",
+      "url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?db=clinvar&retmode=json&tool=it5007-variant-explorer&email=group4%40example.com&term=BRCA1%5Bgene%5D%20AND%20single_gene%5Bprop%5D&retmax=1500"
+    },
+    {
+      "file": "clinvar/BRCA1.variants.json",
+      "bytes": 6002878,
+      "source": "ClinVar",
+      "url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esummary.fcgi?db=clinvar&id=..."
+    },
+    {
+      "file": "gnomad/BRCA1.variants.json",
+      "bytes": 1852407,
+      "source": "gnomAD v4 GraphQL",
+      "url": "https://gnomad.broadinstitute.org/api"
+    }
+  ]
+}
