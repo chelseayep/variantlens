@@ -1,52 +1,9 @@
 
+const { CONTACT_EMAIL, NCBI_TOOL, getJson, sizeOf } = require("./lib/http");
+
 const SAMPLE_UNIPROT_ID = "Q96CV9"; // OPTN_HUMAN
 const SAMPLE_GENE = "OPTN";
 const SAMPLE_GNOMAD_VARIANT = "10-13109048-G-A"; // GRCh38, in OPTN
-
-const CONTACT_EMAIL = "group4@example.com";
-// EBI returns 403 to the default Node user-agent, and NCBI asks unauthenticated
-// callers to identify themselves and stay under 3 requests/second.
-const USER_AGENT = `it5007-variant-explorer/0.1 (${CONTACT_EMAIL})`;
-const NCBI_TOOL = "it5007-variant-explorer";
-
-const TIMEOUT_MS = 20000;
-const MAX_ATTEMPTS = 3;
-
-async function request(url, options = {}) {
-  let lastError;
-  for (let attempt = 1; attempt <= MAX_ATTEMPTS; attempt++) {
-    try {
-      const response = await fetch(url, {
-        ...options,
-        headers: { "user-agent": USER_AGENT, ...options.headers },
-        signal: AbortSignal.timeout(TIMEOUT_MS),
-      });
-      if (!response.ok) {
-        throw new Error(`${response.status} ${response.statusText} <- ${url}`);
-      }
-      return response;
-    } catch (error) {
-      lastError = error;
-      if (attempt < MAX_ATTEMPTS) {
-        await new Promise((resolve) => setTimeout(resolve, 1000 * attempt));
-      }
-    }
-  }
-  throw lastError;
-}
-
-async function getJson(url, options = {}) {
-  const response = await request(url, {
-    ...options,
-    headers: { accept: "application/json", ...options.headers },
-  });
-  return response.json();
-}
-
-async function sizeOf(url) {
-  const response = await request(url, { method: "HEAD" });
-  return Number(response.headers.get("content-length") || 0);
-}
 
 async function checkUniProt() {
   const params = new URLSearchParams({
