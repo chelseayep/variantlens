@@ -1,0 +1,63 @@
+
+openapi: 3.0.3
+info:
+  title: inference API
+  version: 0.1.0
+  description: |
+    Inference API for the variant explorer.
+
+paths:
+  /health:
+    get:
+      summary: Health check
+      responses:
+        "200":
+          description: Health check
+          content:
+            application/json:
+            schema:
+              type: object
+              required: [status]
+              properties:
+                status: { type: string, example: ok }
+  /score:
+    post:
+      summary: Score every substitution in a sequence
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ScoreRequest" }
+      responses:
+        "200":
+          description: Score response one column per residue
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ScoreResponse" }
+
+
+components:
+  schemas:
+    ScoreRequest:
+      type: object
+      required: [sequence, model]
+      properties:
+        sequence: { type: string, example: MSHQPP }
+        model:
+          type: string
+          enum: [blosum62, esm2]     
+    ScoreResponse:
+      type: object
+      required: [model, alphabet, scores, unscoredPositions]
+      properties:
+        model: { type: string, example: blosum62 }
+        alphabet: { type: string, example: ACDEFGHIKLMNPQRSTVWY }
+        scores:
+          type: array
+          items:
+            type: array
+            items: { type: number }
+        unscoredPositions:
+          type: array
+          description: 0-based indexes. Express adds 1 for the public API.
+          items: { type: integer }

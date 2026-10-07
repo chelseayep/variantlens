@@ -1,0 +1,143 @@
+openapi: 3.0.3
+info:
+  title: Variant explorer API
+  version: 0.1.0
+  description: |
+    Positions are 1-based on the UniProt canonical sequence.
+    Errors always use the Error schema.
+
+paths:
+  /api/health:
+    get:
+      summary: Health check
+      responses:
+        "200":
+          description: Health check
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Health" }
+
+  /api/proteins/{accession}:
+    get:
+      summary: Protein sequence and annotations
+      parameters:
+        - name: accession
+          in: path
+          required: true
+          schema: { type: string, example: Q96CV9 }
+      responses:
+        "200":
+          description: Canonical entry
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Protein" }
+              example:
+                accession: Q96CV9
+                id: OPTN_HUMAN
+                gene: OPTN
+                length: 577
+                sequence: MSHQPP...
+                features:
+                  - type: Region
+                    start: 1
+                    end: 32
+                    description: Disordered
+        "404":
+          description: UniProt has no such accession
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+
+  /api/proteins/{accession}/predictions:
+    get:
+      summary: Variant effect scores, one column per residue
+      parameters:
+        - name: accession
+          in: path
+          required: true
+          schema: { type: string, example: Q96CV9 }
+        - name: model
+          in: query
+          required: false
+          description: Scorer to run. Defaults to blosum62 when omitted.
+          schema:
+            type: string
+            enum: [blosum62, esm2]
+            default: blosum62
+      responses:
+        "200":
+          description: Predictions
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Predictions" }
+
+components:
+  schemas:
+    Health: 
+      type: object
+      required: [status, mongo, inference]
+      properties:
+        status: { type: string, example: ok }
+        mongo: { type: string, example: up }
+        inference: { type: string, example: up }
+
+    Error:
+      type: object
+      required: [type, title, status]
+      properties:
+        type: { type: string, example: https://example.local/errors/not-found }
+        title: { type: string, example: Protein not found }
+        status: { type: integer, example: 404 }
+        detail: { type: string }
+
+    Protein:
+      type: object
+      required: [accession, id, gene, length, sequence, features]
+      properties:
+        accession: { type: string, example: Q96CV9 }
+        id: { type: string, example: OPTN_HUMAN }
+        gene: { type: string, example: OPTN }
+        length: { type: integer, example: 577 }
+        sequence: { type: string, example: MSHQPP... }
+        features:
+          type: array
+          items: { $ref: "#/components/schemas/Feature" }
+
+    Feature:
+      type: object
+      required: [type, start, end, description]
+      properties:
+        type: { type: string, example: Region }
+        start: { type: integer, example: 1, description: 1-based, inclusive }
+        end: { type: integer, example: 32, description: 1-based, inclusive }
+        description: { type: string, example: Disordered }
+
+    Predictions:
+      type: object
+      required: [accession, length, model, alphabet, scores, cached, unscoredPositions]
+      properties:
+        accession: { type: string, example: Q96CV9 }
+        length: { type: integer, example: 577 }
+        model:
+          type: string
+          enum: [blosum62, esm2]
+          example: blosum62
+        alphabet:
+          type: string
+          example: ACDEFGHIKLMNPQRSTVWY
+          description: Row order of scores. Fixed, so the client can index it.
+        scores:
+          type: array
+          description: |
+            Twenty rows, one per letter of alphabet, each of length `length`.
+            The wild-type cell is 0. Lower means less tolerated. The example below is truncated to two rows and three columns.
+          items:
+            type: array
+            items: { type: number }
+          example: [[0, -1, -3], [-2, 0, -4]]
+        cached: { type: boolean, example: true }
+        unscoredPositions:
+          type: array
+          items: { type: integer }
+          example: []
+          description: 1-based positions the scorer left at zero.
