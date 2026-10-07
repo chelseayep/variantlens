@@ -71,6 +71,50 @@ paths:
             application/json:
               schema: { $ref: "#/components/schemas/Predictions" }
 
+  /api/proteins/{accession}/structure:
+    get:
+      summary: Protein structure
+      parameters:
+        - name: accession
+          in: path
+          required: true
+          schema: { type: string, example: Q96CV9 }
+        
+      responses:
+        "200":
+          description: alphafold structure metadata
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Structure" }
+        
+        "404":
+          description: AlphaFold does not have this structure
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+
+  /api/proteins/{accession}/variants:
+    get:
+      summary: Known variants mapped onto the canonical sequence
+      description: |
+        Protein-level changes only. ClinVar records with no protein change are omitted.
+        gnomAD positions come from the MANE Select transcript.
+      parameters:
+        - name: accession
+          in: path
+          required: true
+          schema: { type: string, example: Q96CV9 }
+      responses:
+        "200":
+          description: Variants
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Variants" }
+        "404":
+          description: UniProt has no such accession
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
 components:
   schemas:
     Health: 
@@ -141,3 +185,52 @@ components:
           items: { type: integer }
           example: []
           description: 1-based positions the scorer left at zero.
+
+    Structure:
+      type: object
+      required: [entryId, cifUrl, meanPlddt]
+      properties:
+        entryId: { type: string, example: AF-Q96CV9-F1 }
+        cifUrl:
+          type: string
+          description: Coordinate file for Mol*. Per-residue pLDDT is the B-factor column.
+          example: https://alphafold.ebi.ac.uk/files/AF-Q96CV9-F1-model_v6.cif
+        meanPlddt: { type: number, example: 77.25 }
+
+    Variants:
+      type: object
+      required: [accession, variants]
+      properties:
+        accession: { type: string, example: Q96CV9 }
+        variants:
+          type: array
+          items: { $ref: "#/components/schemas/Variant" }
+
+    Variant:
+      type: object
+      required: [position, ref, alt, source]
+      properties:
+        position: { type: integer, example: 100, description: 1-based on the UniProt sequence }
+        ref: { type: string, example: A }
+        alt: { type: string, example: C }
+        hgvsp: { type: string, example: p.Ala100Cys }
+        classification:
+          type: string
+          nullable: true
+          description: ClinVar germline classification. Null when the variant is in gnomAD only.
+          example: Likely benign
+        reviewStatus:
+          type: string
+          nullable: true
+          example: criteria provided, single submitter
+        alleleFrequency:
+          type: number
+          nullable: true
+          description: gnomAD allele count divided by allele number. Null when gnomAD has no call.
+          example: 0.01
+        alleleCount: { type: integer, nullable: true, example: 1 }
+        alleleNumber: { type: integer, nullable: true, example: 100 }
+        source:
+          type: string
+          enum: [clinvar, gnomad, both]
+          example: both
