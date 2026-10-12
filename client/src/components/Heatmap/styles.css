@@ -1,9 +1,22 @@
+.heatmap-scroll {
+  overflow-x: auto;
+  max-width: 100%;
+  border: 1px solid #ddd;
+}
+
 .heatmap {
-    display: grid;
-    overflow-x: auto;
-    font: 10px/14px sans-serif;
-    width: 100%;
-  }
-  .heatmap-cell { width: 14px; height: 14px; }
-  .heatmap-colhead,
-  .heatmap-rowhead { text-align: center; }
+  display: grid;
+  width: max-content;
+  color: #111;
+  font: 10px/14px sans-serif;
+}
+
+.heatmap-cell {
+  width: 14px;
+  height: 14px;
+}
+
+.heatmap-colhead,
+.heatmap-rowhead {
+  text-align: center;
+}
