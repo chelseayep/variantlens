@@ -42,7 +42,8 @@ function toProtein(entry) {
 async function fetchProtein(accession) {
   const url = `https://rest.uniprot.org/uniprotkb/${encodeURIComponent(accession)}?fields=${FIELDS}&format=json`;
   const response = await fetch(url);
-  if (response.status === 404) return null;
+  // 404: unknown accession. 400: not a valid accession (UniProt rejects before lookup)
+  if (response.status === 404 || response.status === 400) return null;
   if (!response.ok) {
     throw new Error(`UniProt responded ${response.status}`);
   }
