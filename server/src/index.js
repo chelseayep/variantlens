@@ -9,6 +9,7 @@ const inferenceUrl = process.env.INFERENCE_URL;
 const app = express();
 app.use(cors());
 app.use(express.json());
+app.use('/api/proteins', require('./routes/proteins'));
 
 app.get('/api/health', async (req, res) => {
   let inference = 'unknown';
