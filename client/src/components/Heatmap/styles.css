@@ -1,0 +1,9 @@
+.heatmap {
+    display: grid;
+    overflow-x: auto;
+    font: 10px/14px sans-serif;
+    width: 100%;
+  }
+  .heatmap-cell { width: 14px; height: 14px; }
+  .heatmap-colhead,
+  .heatmap-rowhead { text-align: center; }
