@@ -1,0 +1,10 @@
+.structure-viewer {
+  position: relative;
+  width: 100%;
+  height: 480px;
+}
+
+.structure-viewer-root {
+  position: absolute;
+  inset: 0;
+}

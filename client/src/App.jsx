@@ -1,18 +1,22 @@
 import { useState } from 'react';
 import Search from './components/Search';
 import Heatmap from './components/Heatmap/Heatmap';
+import StructureViewer from './components/StructureViewer/StructureViewer';
+
 
 export default function App() {
   const [error, setError] = useState(null);
   const [protein, setProtein] = useState(null);
   const [loading, setLoading] = useState(false);
   const [predictions, setPredictions] = useState(null);
+  const [structure, setStructure] = useState(null);
 
   async function handleSearch(accession) {
     setError(null);
     setLoading(true);
     setProtein(null);
     setPredictions(null);
+    setStructure(null);
     try {
       const proteinResult = await fetch(`/api/proteins/${encodeURIComponent(accession)}`);
       if (!proteinResult.ok) {
@@ -32,6 +36,13 @@ export default function App() {
         return;
       }
       setPredictions(await predictionResult.json());
+
+      const structureResult = await fetch(
+        `/api/proteins/${encodeURIComponent(accession)}/structure`,
+      );
+      if (structureResult.ok) {
+        setStructure(await structureResult.json());
+      }
     } catch (err) {
       setError(err.message);
     } finally {
@@ -52,6 +63,7 @@ export default function App() {
             {predictions.cached ? ' · cached' : ''}
           </p>
           <Heatmap sequence={protein.sequence} predictions={predictions} />
+          {structure && <StructureViewer cifUrl={structure.cifUrl} />}
         </>
       )}
     </main>
