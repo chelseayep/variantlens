@@ -51,6 +51,7 @@ function toVariants(records, refseqId, sequence) {
     variants.push({
       ...change,
       hgvsp: parsed.hgvsp,
+      accession: record.accession,
       classification: record.germline_classification?.description || null,
       reviewStatus: record.germline_classification?.review_status || null,
     });

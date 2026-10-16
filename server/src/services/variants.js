@@ -32,6 +32,7 @@ function mergeVariants(gnomadVariants, clinvarVariants) {
       hgvsp: variant.hgvsp,
       classification: null,
       reviewStatus: null,
+      clinvarRecords: [],
       alleleCount: variant.alleleCount,
       alleleNumber: variant.alleleNumber,
       alleleFrequency: variant.alleleFrequency,
@@ -40,30 +41,43 @@ function mergeVariants(gnomadVariants, clinvarVariants) {
   }
 
   for (const variant of clinvarVariants) {
-    const existing = merged.get(keyFor(variant));
+    let row = merged.get(keyFor(variant));
 
-    if (!existing) {
-      merged.set(keyFor(variant), {
+    if (!row) {
+      row = {
         position: variant.position,
         ref: variant.ref,
         alt: variant.alt,
         hgvsp: variant.hgvsp,
-        classification: variant.classification,
-        reviewStatus: variant.reviewStatus,
+        classification: null,
+        reviewStatus: null,
+        clinvarRecords: [],
         alleleCount: null,
         alleleNumber: null,
         alleleFrequency: null,
         source: 'clinvar',
-      });
-    } else if (existing.source === 'gnomad') {
-      existing.classification = variant.classification;
-      existing.reviewStatus = variant.reviewStatus;
-      existing.source = 'both';
-    } else if (reviewRank(variant.reviewStatus) < reviewRank(existing.reviewStatus)) {
-      // A second ClinVar record for the same change. Keep the better reviewed one.
-      existing.classification = variant.classification;
-      existing.reviewStatus = variant.reviewStatus;
+      };
+      merged.set(keyFor(variant), row);
+    } else if (row.source === 'gnomad') {
+      row.source = 'both';
     }
+
+    // Two ClinVar records can describe the same protein change and disagree,
+    // so every record is kept rather than one replacing another.
+    row.clinvarRecords.push({
+      accession: variant.accession,
+      classification: variant.classification,
+      reviewStatus: variant.reviewStatus,
+    });
+  }
+
+  for (const row of merged.values()) {
+    if (row.clinvarRecords.length === 0) continue;
+    // Stable sort, so ties keep ClinVar's order. The best reviewed record is
+    // the headline the heatmap colours by.
+    row.clinvarRecords.sort((a, b) => reviewRank(a.reviewStatus) - reviewRank(b.reviewStatus));
+    row.classification = row.clinvarRecords[0].classification;
+    row.reviewStatus = row.clinvarRecords[0].reviewStatus;
   }
 
   return [...merged.values()].sort(

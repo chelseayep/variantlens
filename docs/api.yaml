@@ -208,7 +208,8 @@ components:
 
     Variant:
       type: object
-      required: [position, ref, alt, source]
+      required: [position, ref, alt, clinvarRecords, source]
+      description: One per heatmap cell, i.e. per position and alt.
       properties:
         position: { type: integer, example: 100, description: 1-based on the UniProt sequence }
         ref: { type: string, example: A }
@@ -217,12 +218,21 @@ components:
         classification:
           type: string
           nullable: true
-          description: ClinVar germline classification. Null when the variant is in gnomAD only.
+          description: |
+            Headline ClinVar germline classification, taken from the best reviewed
+            record in clinvarRecords. Null when the variant is in gnomAD only.
           example: Likely benign
         reviewStatus:
           type: string
           nullable: true
+          description: Review status of the headline record.
           example: criteria provided, single submitter
+        clinvarRecords:
+          type: array
+          description: |
+            Every ClinVar record for this protein change, best reviewed first.
+            Separate records can disagree. Empty when the variant is in gnomAD only.
+          items: { $ref: "#/components/schemas/ClinVarRecord" }
         alleleFrequency:
           type: number
           nullable: true
@@ -234,3 +244,14 @@ components:
           type: string
           enum: [clinvar, gnomad, both]
           example: both
+
+    ClinVarRecord:
+      type: object
+      required: [accession, classification, reviewStatus]
+      properties:
+        accession:
+          type: string
+          example: VCV000007098
+          description: Links to https://www.ncbi.nlm.nih.gov/clinvar/variation/{numeric id}/
+        classification: { type: string, nullable: true, example: Likely benign }
+        reviewStatus: { type: string, nullable: true, example: criteria provided, single submitter }
