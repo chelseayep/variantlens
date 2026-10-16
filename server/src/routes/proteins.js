@@ -2,6 +2,7 @@ const express = require('express');
 const router = express.Router();
 const { getProtein } = require('../services/proteins');
 const { getPredictionMatrix } = require('../services/predictions');
+const { getStructure } = require('../services/alphafold');
 
 function sendError(res, status, type, title) {
     res.status(status).json({ type, title, status });
@@ -26,6 +27,18 @@ router.get('/:accession/predictions', async (req, res) => {
     } catch (err) {
         console.error(err);
         sendError(res, 502, 'predictions', 'Prediction lookup failed');
+    }
+});
+
+
+router.get('/:accession/structure', async (req, res) => {
+    try {
+        const structure = await getStructure(req.params.accession);
+        if (!structure) return sendError(res, 404, 'structure', 'Structure not found');
+        res.status(200).json(structure);
+    } catch (err) {
+        console.error(err);
+        sendError(res, 502, 'structure', 'Structure lookup failed');
     }
 });
 
