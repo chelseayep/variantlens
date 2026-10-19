@@ -47,8 +47,12 @@ router.get('/:accession/variants', async (req, res) => {
     try {
         const protein = await getProtein(req.params.accession);
         if (!protein) return sendError(res, 404, 'variants', 'Protein not found');
-        const variants = await getVariants({ gene: protein.gene, sequence: protein.sequence });
-        res.status(200).json({ accession: protein.accession, variants });
+        const variants = await getVariants({
+            accession: protein.accession,
+            gene: protein.gene,
+            sequence: protein.sequence,
+        });
+        res.status(200).json(variants);
     } catch (err) {
         console.error(err);
         sendError(res, 502, 'variants', 'Variant lookup failed');

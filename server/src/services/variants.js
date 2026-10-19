@@ -1,5 +1,6 @@
 const { getManeTranscript, getGnomadVariants } = require('./gnomad');
 const { getClinVarVariants } = require('./clinvar');
+const VariantSet = require('../models/VariantSet');
 
 // ClinVar review statuses, strongest first.
 const REVIEW_RANK = [
@@ -85,16 +86,59 @@ function mergeVariants(gnomadVariants, clinvarVariants) {
   );
 }
 
-async function getVariants({ gene, sequence }) {
-  const mane = await getManeTranscript(gene);
-  // Without the MANE transcript neither source can be placed on residues.
-  if (!mane) return [];
+function toPublic(doc, cached) {
+  return {
+    accession: doc.accession,
+    gene: doc.gene,
+    maneTranscript: doc.maneTranscript,
+    variants: doc.variants,
+    clinvarTotal: doc.clinvarTotal,
+    clinvarTruncated: doc.clinvarTruncated,
+    fetchedAt: doc.fetchedAt,
+    cached,
+  };
+}
 
-  const [gnomadVariants, clinvarVariants] = await Promise.all([
+async function getVariants({ accession, gene, sequence }) {
+  const cached = await VariantSet.findOne({ accession }).lean();
+  if (cached) return toPublic(cached, true);
+
+  const mane = await getManeTranscript(gene);
+  if (!mane) {
+    return toPublic({
+      accession,
+      gene,
+      maneTranscript: null,
+      variants: [],
+      clinvarTotal: 0,
+      clinvarTruncated: false,
+      fetchedAt: new Date(),
+    }, false);
+  }
+
+  const [gnomadVariants, clinvar] = await Promise.all([
     getGnomadVariants({ ensemblId: mane.ensemblId, sequence }),
     getClinVarVariants({ gene, refseqId: mane.refseqId, sequence }),
   ]);
-  return mergeVariants(gnomadVariants, clinvarVariants);
+
+  try {
+    const saved = await VariantSet.create({
+      accession,
+      gene,
+      maneTranscript: mane,
+      variants: mergeVariants(gnomadVariants, clinvar.variants),
+      clinvarTotal: clinvar.total,
+      clinvarTruncated: clinvar.truncated,
+    });
+    return toPublic(saved.toObject(), false);
+  } catch (err) {
+    // Two searches for a new accession can both miss the cache.
+    if (err.code === 11000) {
+      const existing = await VariantSet.findOne({ accession }).lean();
+      return toPublic(existing, true);
+    }
+    throw err;
+  }
 }
 
 module.exports = { getVariants, mergeVariants };
