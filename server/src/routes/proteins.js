@@ -3,6 +3,7 @@ const router = express.Router();
 const { getProtein } = require('../services/proteins');
 const { getPredictionMatrix } = require('../services/predictions');
 const { getStructure } = require('../services/alphafold');
+const { getVariants } = require('../services/variants');
 
 function sendError(res, status, type, title) {
     res.status(status).json({ type, title, status });
@@ -39,6 +40,18 @@ router.get('/:accession/structure', async (req, res) => {
     } catch (err) {
         console.error(err);
         sendError(res, 502, 'structure', 'Structure lookup failed');
+    }
+});
+
+router.get('/:accession/variants', async (req, res) => {
+    try {
+        const protein = await getProtein(req.params.accession);
+        if (!protein) return sendError(res, 404, 'variants', 'Protein not found');
+        const variants = await getVariants({ gene: protein.gene, sequence: protein.sequence });
+        res.status(200).json({ accession: protein.accession, variants });
+    } catch (err) {
+        console.error(err);
+        sendError(res, 502, 'variants', 'Variant lookup failed');
     }
 });
 
