@@ -199,12 +199,33 @@ components:
 
     Variants:
       type: object
-      required: [accession, variants]
+      required: [accession, gene, maneTranscript, variants, clinvarTotal, clinvarTruncated, fetchedAt, cached]
       properties:
         accession: { type: string, example: Q96CV9 }
+        gene: { type: string, example: OPTN }
+        maneTranscript:
+          type: object
+          nullable: true
+          description: Null when gnomAD has no MANE Select transcript, in which case variants is empty.
+          required: [ensemblId, refseqId]
+          properties:
+            ensemblId: { type: string, example: ENST00000378747 }
+            refseqId: { type: string, example: NM_001008212.2 }
         variants:
           type: array
           items: { $ref: "#/components/schemas/Variant" }
+        clinvarTotal:
+          type: integer
+          example: 14079
+          description: Every ClinVar record for the gene, including ones with no protein change.
+        clinvarTruncated:
+          type: boolean
+          example: true
+          description: |
+            True when only the first CLINVAR_MAX records were fetched, so some
+            ClinVar variants are missing from the list.
+        fetchedAt: { type: string, format: date-time }
+        cached: { type: boolean, example: true }
 
     Variant:
       type: object

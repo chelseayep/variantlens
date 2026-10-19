@@ -7,7 +7,7 @@ const NCBI_EMAIL = process.env.NCBI_EMAIL || 'group4@example.com';
 // NCBI allows 3 requests/second without an API key.
 const NCBI_DELAY_MS = 400;
 const ESUMMARY_BATCH = 100;
-const CLINVAR_MAX = Number(process.env.CLINVAR_MAX || 1500);
+const CLINVAR_MAX = Number(process.env.CLINVAR_MAX || 3000);
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
@@ -65,6 +65,7 @@ async function fetchRecords(gene) {
     retmax: String(CLINVAR_MAX),
   });
   const ids = search.esearchresult?.idlist ?? [];
+  const total = Number(search.esearchresult?.count ?? ids.length);
 
   const records = [];
   for (let i = 0; i < ids.length; i += ESUMMARY_BATCH) {
@@ -74,12 +75,18 @@ async function fetchRecords(gene) {
     });
     for (const uid of summary.result?.uids ?? []) records.push(summary.result[uid]);
   }
-  return records;
+  return { records, total };
 }
 
+// total counts every ClinVar record for the gene, before CLINVAR_MAX and before
+// records without a protein change are filtered out.
 async function getClinVarVariants({ gene, refseqId, sequence }) {
-  const records = await fetchRecords(gene);
-  return toVariants(records, refseqId, sequence);
+  const { records, total } = await fetchRecords(gene);
+  return {
+    variants: toVariants(records, refseqId, sequence),
+    total,
+    truncated: total > records.length,
+  };
 }
 
 module.exports = { getClinVarVariants, toVariants };
