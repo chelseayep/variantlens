@@ -1,12 +1,48 @@
 import { useEffect, useRef } from 'react';
 import { Viewer } from 'molstar/lib/apps/viewer/app';
 import { QualityAssessmentPLDDTPreset } from 'molstar/lib/extensions/model-archive/quality-assessment/behavior';
+import { Script } from 'molstar/lib/mol-script/script';
+// Selection lives under query/, not next to structure/:
+//   mol-model/structure/query/selection
+// Re-exported from the structure barrel for a shorter import:
+import { StructureSelection } from 'molstar/lib/mol-model/structure';
 import 'molstar/build/viewer/molstar.css';
 import './styles.css';
 
-export default function StructureViewer({ cifUrl }) {
-  const containerRef = useRef(null);
+function highlightResidue(plugin, position) {
+  const structure =
+    plugin.managers.structure.hierarchy.current.structures[0]?.cell.obj?.data;
 
+  if (!structure || position == null) {
+    plugin.managers.interactivity.lociHighlights.clearHighlights();
+    return;
+  }
+
+  const selection = Script.getStructureSelection(
+    (Q) =>
+      Q.struct.generator.atomGroups({
+        'residue-test': Q.core.rel.eq([
+          Q.struct.atomProperty.macromolecular.label_seq_id(),
+          position,
+        ]),
+      }),
+    structure,
+  );
+
+  if (StructureSelection.isEmpty(selection)) return;
+
+  const loci = StructureSelection.toLociWithSourceUnits(selection);
+  plugin.managers.interactivity.lociHighlights.highlightOnly({ loci });
+  plugin.managers.camera.focusLoci(loci);
+}
+
+export default function StructureViewer({ cifUrl, selectedPosition }) {
+  const containerRef = useRef(null);
+  const viewerRef = useRef(null);
+  const selectedPositionRef = useRef(selectedPosition);
+  selectedPositionRef.current = selectedPosition;
+
+  // Effect 1: create viewer + load structure when cifUrl changes.
   useEffect(() => {
     const host = containerRef.current;
     if (!host || !cifUrl) return;
@@ -30,33 +66,48 @@ export default function StructureViewer({ cifUrl }) {
       viewportShowExpand: false,
       viewportShowSelectionMode: false,
       viewportShowAnimation: false,
-    }).then(async (instance) => {
-      if (disposed) {
-        instance.dispose();
-        return;
-      }
-      viewer = instance;
-      // loadStructureFromUrl adds the model to the hierarchy the viewport draws.
-      // The manual createModel path downloads the file and leaves the canvas empty.
-      await instance.loadStructureFromUrl(cifUrl, 'mmcif');
-      if (disposed) return;
-      const structures = instance.plugin.managers.structure.hierarchy.current.structures;
-      if (structures.length) {
-        await instance.plugin.managers.structure.component.applyPreset(
-          structures,
-          QualityAssessmentPLDDTPreset,
-        );
-      }
-    }).catch((err) => {
-      if (!disposed) console.error(err);
-    });
+    })
+      .then(async (instance) => {
+        if (disposed) {
+          instance.dispose();
+          return;
+        }
+        viewer = instance;
+        viewerRef.current = instance;
+
+        await instance.loadStructureFromUrl(cifUrl, 'mmcif');
+        if (disposed) return;
+
+        const structures = instance.plugin.managers.structure.hierarchy.current.structures;
+        if (structures.length) {
+          await instance.plugin.managers.structure.component.applyPreset(
+            structures,
+            QualityAssessmentPLDDTPreset,
+          );
+        }
+
+        // Apply any selection that was already set while the CIF was loading.
+        highlightResidue(instance.plugin, selectedPositionRef.current);
+      })
+      .catch((err) => {
+        if (!disposed) console.error(err);
+      });
 
     return () => {
       disposed = true;
+      viewerRef.current = null;
       viewer?.dispose();
       container.remove();
     };
   }, [cifUrl]);
+
+  // Effect 2: update highlight when the heatmap selection changes.
+  // Does not reload the structure.
+  useEffect(() => {
+    const viewer = viewerRef.current;
+    if (!viewer) return;
+    highlightResidue(viewer.plugin, selectedPosition);
+  }, [selectedPosition]);
 
   return <div ref={containerRef} className="structure-viewer" />;
 }

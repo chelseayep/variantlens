@@ -111,7 +111,10 @@ export default function App() {
               clinvarTotal={clinvarMeta.total}
             />
           )}
-          {structure && <StructureViewer cifUrl={structure.cifUrl} />}
+          {structure 
+          && <StructureViewer 
+          cifUrl={structure.cifUrl}
+          selectedPosition={selected?.position??null} />}
         </>
       )}
     </main>
