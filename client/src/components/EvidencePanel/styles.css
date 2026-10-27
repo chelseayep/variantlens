@@ -1,0 +1,52 @@
+.evidence-panel {
+  margin-top: 16px;
+  padding: 12px 16px;
+  border: 1px solid #ddd;
+  max-width: 40rem;
+}
+
+.evidence-panel h2 {
+  margin: 0 0 8px;
+  font-size: 1.1rem;
+}
+
+.evidence-panel h3 {
+  margin: 16px 0 6px;
+  font-size: 0.95rem;
+}
+
+.evidence-panel dl {
+  display: grid;
+  grid-template-columns: 9rem 1fr;
+  gap: 4px 12px;
+  margin: 0;
+}
+
+.evidence-panel dt {
+  color: #555;
+}
+
+.evidence-panel dd {
+  margin: 0;
+}
+
+.evidence-panel p {
+  margin: 4px 0;
+  color: #444;
+}
+
+.evidence-hint {
+  color: #777;
+  font-size: 0.85em;
+}
+
+.evidence-clinvar-list {
+  margin: 6px 0 0;
+  padding-left: 1.2rem;
+}
+
+.evidence-truncated {
+  margin-top: 12px;
+  font-size: 0.9rem;
+  color: #666;
+}
