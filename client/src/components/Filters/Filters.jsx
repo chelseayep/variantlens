@@ -5,7 +5,7 @@ import { DATA_SOURCES, DEFAULT_FILTERS, SCORE_BANDS, withDefaults } from '../../
 import { useViewState } from '../../state/ViewState';
 import './styles.css';
 
-const SCORE_STEP = { esm2: 0.1, blosum62: 1, alphamissense: 0.01 };
+const SCORE_STEP = { esm2: 0.1, alphamissense: 0.01 };
 
 function formatFrequency(exponent) {
   if (exponent >= 0) return '1';

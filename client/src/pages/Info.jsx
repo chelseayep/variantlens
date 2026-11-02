@@ -29,7 +29,7 @@ export default function Info() {
             <code>P38398</code> for BRCA1).
           </li>
           <li>
-            Inspect the 20×L mutational heatmap (currently BLOSUM62; ESM-2 is next).
+            Inspect the 20×L mutational heatmap scored by ESM-2, or compare it with AlphaMissense.
           </li>
           <li>
             Click a cell to open the evidence panel (score, percentile, ClinVar,

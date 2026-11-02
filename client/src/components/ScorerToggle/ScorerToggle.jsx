@@ -2,7 +2,6 @@ import './styles.css';
 
 export const SCORERS = [
   { id: 'esm2', label: 'ESM-2', hint: 'Protein language model, run live' },
-  { id: 'blosum62', label: 'BLOSUM62', hint: 'Substitution matrix baseline' },
   { id: 'alphamissense', label: 'AlphaMissense', hint: 'Precomputed by DeepMind', placeholder: true },
 ];
 

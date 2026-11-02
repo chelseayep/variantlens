@@ -28,7 +28,7 @@ export const DATA_SOURCES = [
 
 // Quick-pick bands for the score slider. Provisional cut-offs: ESM-2 uses the
 // -7.5 log-likelihood-ratio threshold from the ESM-1b variant-effect work, and
-// the AlphaMissense bands are its published classes. BLOSUM62 has no bands.
+// the AlphaMissense bands are its published classes.
 export const SCORE_BANDS = {
   esm2: [
     { id: 'damaging', label: 'Likely damaging', range: [-Infinity, -7.5] },
