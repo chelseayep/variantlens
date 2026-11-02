@@ -1,4 +1,4 @@
-import { createContext, useContext, useMemo, useReducer } from 'react';
+import { createContext, useContext, useEffect, useMemo, useReducer } from 'react';
 
 // View state shared by the heatmap, 3D viewer, tracks and evidence panel.
 // Scoped to one protein: the explorer remounts the provider when the accession
@@ -11,9 +11,19 @@ const initialState = {
   filters: {},
   // { from, to } (1-based, inclusive) or null for the whole sequence.
   visibleRange: null,
-  // [{ id, name, color, items }]
+  // [{ id, name, color, visible, items: [{ kind, from, to, ref?, alt?, label }] }]
   customTracks: [],
 };
+
+function loadTracks(storageKey) {
+  if (!storageKey) return [];
+  try {
+    const stored = JSON.parse(localStorage.getItem(storageKey));
+    return Array.isArray(stored) ? stored : [];
+  } catch {
+    return [];
+  }
+}
 
 function reducer(state, action) {
   switch (action.type) {
@@ -29,6 +39,13 @@ function reducer(state, action) {
       return { ...state, customTracks: [...state.customTracks, action.track] };
     case 'removeCustomTrack':
       return { ...state, customTracks: state.customTracks.filter((t) => t.id !== action.id) };
+    case 'updateCustomTrack':
+      return {
+        ...state,
+        customTracks: state.customTracks.map((t) =>
+          t.id === action.id ? { ...t, ...action.patch } : t,
+        ),
+      };
     default:
       throw new Error(`unknown view action: ${action.type}`);
   }
@@ -36,8 +53,28 @@ function reducer(state, action) {
 
 const ViewStateContext = createContext(null);
 
-export function ViewStateProvider({ children }) {
-  const [state, dispatch] = useReducer(reducer, initialState);
+/**
+ * `storageKey`, when given, persists custom tracks in localStorage under that
+ * key, so an anonymous user's tracks survive a refresh.
+ */
+export function ViewStateProvider({ storageKey, children }) {
+  const [state, dispatch] = useReducer(reducer, storageKey, (key) => ({
+    ...initialState,
+    customTracks: loadTracks(key),
+  }));
+
+  useEffect(() => {
+    if (!storageKey) return;
+    try {
+      if (state.customTracks.length) {
+        localStorage.setItem(storageKey, JSON.stringify(state.customTracks));
+      } else {
+        localStorage.removeItem(storageKey);
+      }
+    } catch {
+      // Storage full or disabled (private mode): tracks just won't persist.
+    }
+  }, [storageKey, state.customTracks]);
 
   // dispatch is stable, so the actions object only needs building once.
   const actions = useMemo(
@@ -48,6 +85,7 @@ export function ViewStateProvider({ children }) {
       setVisibleRange: (range) => dispatch({ type: 'setVisibleRange', range }),
       addCustomTrack: (track) => dispatch({ type: 'addCustomTrack', track }),
       removeCustomTrack: (id) => dispatch({ type: 'removeCustomTrack', id }),
+      updateCustomTrack: (id, patch) => dispatch({ type: 'updateCustomTrack', id, patch }),
     }),
     [],
   );

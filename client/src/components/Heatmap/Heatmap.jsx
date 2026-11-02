@@ -1,4 +1,5 @@
-import { Fragment, useEffect, useRef } from 'react';
+import { Fragment, useEffect, useMemo, useRef } from 'react';
+import { customMarks } from '../../lib/customTracks';
 import {
   NO_SCORE_COLOR,
   SCORE_DOMAIN,
@@ -27,7 +28,8 @@ const SCALES = {
  * cells that fail the current filters.
  */
 export default function Heatmap({ sequence, predictions, variantByKey, filter }) {
-  const { selection: selected, setSelection } = useViewState();
+  const { selection: selected, setSelection, customTracks } = useViewState();
+  const marks = useMemo(() => customMarks(customTracks), [customTracks]);
   const scrollRef = useRef(null);
   const columns = sequence.length;
   const rows = predictions.alphabet.split('');
@@ -76,6 +78,11 @@ export default function Heatmap({ sequence, predictions, variantByKey, filter })
                   ? 'heatmap-colhead heatmap-colhead-selected'
                   : 'heatmap-colhead'
               }
+              style={
+                marks.columns.has(col + 1)
+                  ? { boxShadow: `inset 0 -3px 0 ${marks.columns.get(col + 1)}` }
+                  : undefined
+              }
               title={`${aa}${col + 1}: click to select this residue`}
               data-position={col + 1}
             >
@@ -93,6 +100,7 @@ export default function Heatmap({ sequence, predictions, variantByKey, filter })
                 const hasEvidence = variantByKey?.has(key);
                 const dimmed =
                   dimming && sequence[col] !== mutant && !filter.passes[row * columns + col];
+                const trackColor = isSelected ? null : marks.cells.get(key);
 
                 const className = [
                   'heatmap-cell',
@@ -105,7 +113,15 @@ export default function Heatmap({ sequence, predictions, variantByKey, filter })
                   <div
                     key={`${mutant}-${col}`}
                     className={className}
-                    style={{ background: score == null ? NO_SCORE_COLOR : scale.color(score) }}
+                    style={{
+                      background: score == null ? NO_SCORE_COLOR : scale.color(score),
+                      ...(trackColor && {
+                        outline: `2px solid ${trackColor}`,
+                        outlineOffset: '-2px',
+                        zIndex: 1,
+                        position: 'relative',
+                      }),
+                    }}
                     title={`${sequence[col]}${col + 1}${mutant}  ${score == null ? 'wild type' : score.toFixed(2)}`}
                     data-position={col + 1}
                     data-alt={mutant}

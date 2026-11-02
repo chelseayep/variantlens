@@ -4,6 +4,7 @@ import Heatmap from '../components/Heatmap/Heatmap';
 import StructureViewer from '../components/StructureViewer/StructureViewer';
 import EvidencePanel from '../components/EvidencePanel/EvidencePanel';
 import Filters from '../components/Filters/Filters';
+import CustomTracks from '../components/CustomTracks/CustomTracks';
 import ScorerToggle, { SCORERS } from '../components/ScorerToggle/ScorerToggle';
 import ScoreComparison from '../components/ScoreComparison/ScoreComparison';
 import useProtein from '../hooks/useProtein';
@@ -67,7 +68,7 @@ export default function Explorer() {
       )}
 
       {protein && predictions && (
-        <ViewStateProvider key={accession}>
+        <ViewStateProvider key={accession} storageKey={`ve.customTracks.${protein.accession}`}>
           <ProteinView
             protein={protein}
             predictions={predictions}
@@ -160,6 +161,8 @@ function ProteinView({
           filter={filter}
         />
       </section>
+
+      <CustomTracks sequence={sequence} />
 
       <Filters
         matrix={shown}

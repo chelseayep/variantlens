@@ -1,0 +1,486 @@
+/* ---- Shared buttons ------------------------------------------------------- */
+
+.button-primary,
+.button-secondary {
+  border-radius: 8px;
+  padding: 8px 14px;
+  font-size: 0.88rem;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.button-primary {
+  border: 0;
+  background: var(--accent);
+  color: #fff;
+}
+
+.button-primary:hover:not(:disabled) {
+  background: #0c574b;
+}
+
+.button-primary:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.button-secondary {
+  border: 1px solid var(--line);
+  background: var(--bg-elevated);
+  color: var(--ink);
+}
+
+.button-secondary:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+/* ---- Track list ----------------------------------------------------------- */
+
+.custom-tracks-empty {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  width: 100%;
+  padding: 22px;
+  border: 1px dashed var(--line);
+  border-radius: 8px;
+  background: #f9fbfa;
+  color: var(--ink-muted);
+  text-align: center;
+  cursor: pointer;
+  transition: border-color 150ms, background-color 150ms;
+}
+
+.custom-tracks-empty:hover {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.custom-tracks-empty strong {
+  color: var(--ink);
+}
+
+.custom-tracks-grid {
+  display: grid;
+  grid-template-columns: minmax(140px, 200px) minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px 14px;
+}
+
+.custom-track-row {
+  display: contents;
+}
+
+.custom-track-row > * {
+  animation: track-in 260ms ease-out;
+}
+
+@keyframes track-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+
+.custom-track-label {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  column-gap: 8px;
+  align-items: center;
+  min-width: 0;
+}
+
+.custom-track-swatch {
+  grid-row: span 2;
+  width: 12px;
+  height: 28px;
+  border-radius: 4px;
+}
+
+.custom-track-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 600;
+  font-size: 0.88rem;
+}
+
+.custom-track-count {
+  color: var(--ink-muted);
+  font-size: 0.75rem;
+}
+
+.custom-track-ruler {
+  position: relative;
+  height: 16px;
+  border-bottom: 1px solid var(--line);
+  font-size: 0.7rem;
+  color: var(--ink-muted);
+}
+
+.custom-track-ruler span {
+  position: absolute;
+  top: 0;
+  transform: translateX(-50%);
+  font-variant-numeric: tabular-nums;
+}
+
+.custom-track-ruler span:first-child {
+  transform: none;
+}
+
+.custom-track-ruler span:last-child {
+  transform: translateX(-100%);
+}
+
+.custom-track-strip {
+  display: block;
+  width: 100%;
+  height: 22px;
+  border-radius: 4px;
+  background: #f4f7f5;
+  transition: opacity 200ms;
+}
+
+.custom-track-strip.is-hidden {
+  opacity: 0.3;
+}
+
+.custom-track-axis {
+  fill: var(--line);
+}
+
+.custom-track-mark {
+  cursor: pointer;
+  transition: opacity 120ms;
+}
+
+.custom-track-mark:hover {
+  opacity: 0.7;
+}
+
+.custom-track-cursor {
+  fill: #15201c;
+  pointer-events: none;
+}
+
+.custom-track-actions {
+  display: flex;
+  gap: 4px;
+}
+
+.custom-track-actions button {
+  border: 1px solid var(--line);
+  background: var(--bg-elevated);
+  color: var(--ink-muted);
+  border-radius: 6px;
+  padding: 3px 9px;
+  font-size: 0.78rem;
+  cursor: pointer;
+}
+
+.custom-track-actions button:hover {
+  color: var(--accent);
+  border-color: var(--accent);
+}
+
+.custom-track-actions .custom-track-delete:hover {
+  color: var(--danger);
+  border-color: var(--danger);
+}
+
+/* ---- Modal ---------------------------------------------------------------- */
+
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: rgba(21, 32, 28, 0.42);
+  backdrop-filter: blur(2px);
+  animation: backdrop-in 160ms ease-out;
+}
+
+@keyframes backdrop-in {
+  from {
+    opacity: 0;
+  }
+}
+
+.modal {
+  display: flex;
+  flex-direction: column;
+  width: min(640px, 100%);
+  max-height: calc(100vh - 48px);
+  border-radius: 14px;
+  background: var(--bg-elevated);
+  box-shadow: 0 24px 64px rgba(21, 32, 28, 0.3);
+  animation: modal-in 200ms cubic-bezier(0.2, 0.9, 0.3, 1.2);
+}
+
+@keyframes modal-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.98);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .modal,
+  .modal-backdrop,
+  .custom-track-row > * {
+    animation: none;
+  }
+}
+
+.modal-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 16px 20px 0;
+}
+
+.modal-head h2 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.3rem;
+}
+
+.modal-close {
+  border: 0;
+  background: none;
+  font-size: 1.6rem;
+  line-height: 1;
+  color: var(--ink-muted);
+  cursor: pointer;
+}
+
+.modal-body {
+  display: grid;
+  gap: 14px;
+  padding: 16px 20px;
+  overflow-y: auto;
+}
+
+.modal-foot {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  padding: 14px 20px;
+  border-top: 1px solid var(--line);
+}
+
+/* ---- Form ----------------------------------------------------------------- */
+
+.track-form-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+}
+
+.track-field {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+  font-size: 0.85rem;
+}
+
+.track-field > span,
+.track-field legend,
+.track-input-head label {
+  font-weight: 600;
+}
+
+.track-field legend {
+  margin-bottom: 6px;
+  padding: 0;
+}
+
+.track-field-grow {
+  flex: 1 1 220px;
+}
+
+.track-field input[type='text'],
+.track-field textarea {
+  width: 100%;
+  padding: 9px 11px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #fbfcfb;
+  color: var(--ink);
+  font: inherit;
+}
+
+.track-field textarea {
+  resize: vertical;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.82rem;
+  line-height: 1.5;
+}
+
+.track-field input[type='text']:focus,
+.track-field textarea:focus {
+  outline: 2px solid rgba(15, 107, 92, 0.35);
+  outline-offset: 1px;
+  border-color: var(--accent);
+}
+
+.track-field input[aria-invalid='true'] {
+  border-color: var(--danger);
+}
+
+.track-field-error {
+  margin: 0;
+  color: var(--danger);
+  font-size: 0.8rem;
+  font-style: normal;
+}
+
+.track-colors {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.track-color {
+  width: 24px;
+  height: 24px;
+  border: 2px solid transparent;
+  border-radius: 50%;
+  cursor: pointer;
+  box-shadow: inset 0 0 0 2px #fff;
+  transition: transform 120ms;
+}
+
+.track-color:hover {
+  transform: scale(1.1);
+}
+
+.track-color.is-on {
+  border-color: var(--ink);
+}
+
+.track-colors input[type='color'] {
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: none;
+  cursor: pointer;
+}
+
+.track-input-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.track-input-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 0.82rem;
+}
+
+.track-file {
+  position: relative;
+  padding: 5px 10px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  cursor: pointer;
+  color: var(--ink);
+}
+
+.track-file:hover,
+.track-file:focus-within {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.track-file input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.track-hint {
+  margin: 0;
+  color: var(--ink-muted);
+  font-size: 0.78rem;
+  line-height: 1.5;
+}
+
+.track-validation {
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #f9fbfa;
+}
+
+.track-validation-summary {
+  display: flex;
+  gap: 14px;
+  margin: 0;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.track-ok {
+  color: var(--accent);
+}
+
+.track-bad {
+  color: #a35d00;
+}
+
+.track-errors {
+  display: grid;
+  gap: 4px;
+  max-height: 160px;
+  overflow-y: auto;
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.8rem;
+}
+
+.track-errors li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 8px;
+  color: var(--ink-muted);
+}
+
+.track-error-line {
+  min-width: 52px;
+  color: #a35d00;
+  font-weight: 600;
+}
+
+@media (max-width: 640px) {
+  .custom-tracks-grid {
+    grid-template-columns: 1fr auto;
+  }
+
+  .custom-track-ruler,
+  .custom-tracks-grid > div:first-child,
+  .custom-tracks-grid > div:nth-child(3) {
+    display: none;
+  }
+
+  .custom-track-strip {
+    grid-column: 1 / -1;
+  }
+}

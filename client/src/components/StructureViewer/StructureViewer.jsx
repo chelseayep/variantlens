@@ -1,4 +1,9 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import {
+  clearStructureOverpaint,
+  setStructureOverpaint,
+} from 'molstar/lib/mol-plugin-state/helpers/structure-overpaint';
+import { Color } from 'molstar/lib/mol-util/color';
 import { Viewer } from 'molstar/lib/apps/viewer/app';
 import { QualityAssessmentPLDDTPreset } from 'molstar/lib/extensions/model-archive/quality-assessment/behavior';
 import { Script } from 'molstar/lib/mol-script/script';
@@ -12,7 +17,32 @@ import {
 } from 'molstar/lib/mol-model/structure';
 import 'molstar/build/viewer/molstar.css';
 import { useViewState } from '../../state/ViewState';
+import { trackPositions } from '../../lib/customTracks';
 import './styles.css';
+
+// Recolours each visible custom track's residues in its track colour, on top
+// of the pLDDT colouring. Clears first, so hidden or deleted tracks disappear.
+async function paintTracks(plugin, tracks) {
+  const components = plugin.managers.structure.hierarchy.current.structures[0]?.components;
+  if (!components?.length) return;
+
+  await clearStructureOverpaint(plugin, components);
+  for (const track of tracks) {
+    if (track.visible === false) continue;
+    const positions = trackPositions(track);
+    if (!positions.length) continue;
+    await setStructureOverpaint(plugin, components, Color.fromHexStyle(track.color), async (structure) => {
+      const selection = Script.getStructureSelection(
+        (Q) =>
+          Q.struct.generator.atomGroups({
+            'residue-test': Q.core.set.has([Q.set(...positions), Q.ammp('label_seq_id')]),
+          }),
+        structure,
+      );
+      return StructureSelection.toLociWithSourceUnits(selection);
+    });
+  }
+}
 
 function highlightResidue(plugin, position) {
   const structure =
@@ -50,10 +80,14 @@ function residueAt(loci) {
 }
 
 export default function StructureViewer({ cifUrl }) {
-  const { selection, setSelection } = useViewState();
+  const { selection, setSelection, customTracks } = useViewState();
   const selectedPosition = selection?.position ?? null;
   const containerRef = useRef(null);
   const viewerRef = useRef(null);
+  // True once the structure and its pLDDT colouring are in place.
+  const [ready, setReady] = useState(false);
+  // Overpaint calls are async; chaining them stops two updates interleaving.
+  const paintQueue = useRef(Promise.resolve());
   const selectedPositionRef = useRef(selectedPosition);
   selectedPositionRef.current = selectedPosition;
 
@@ -117,6 +151,7 @@ export default function StructureViewer({ cifUrl }) {
 
         // Apply any selection that was already set while the CIF was loading.
         highlightResidue(instance.plugin, selectedPositionRef.current);
+        setReady(true);
       })
       .catch((err) => {
         if (!disposed) console.error(err);
@@ -124,6 +159,7 @@ export default function StructureViewer({ cifUrl }) {
 
     return () => {
       disposed = true;
+      setReady(false);
       clickSubscription?.unsubscribe();
       viewerRef.current = null;
       viewer?.dispose();
@@ -138,6 +174,15 @@ export default function StructureViewer({ cifUrl }) {
     if (!viewer) return;
     highlightResidue(viewer.plugin, selectedPosition);
   }, [selectedPosition]);
+
+  // Effect 3: colour custom-track residues whenever the tracks change.
+  useEffect(() => {
+    const viewer = viewerRef.current;
+    if (!ready || !viewer) return;
+    paintQueue.current = paintQueue.current
+      .then(() => paintTracks(viewer.plugin, customTracks))
+      .catch((err) => console.error(err));
+  }, [ready, customTracks]);
 
   return <div ref={containerRef} className="structure-viewer" />;
 }
