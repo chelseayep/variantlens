@@ -115,12 +115,19 @@ function ProteinView({ protein, predictions, structure, variants, clinvarMeta, s
           <div className="panel-heading">
             <h2>Evidence</h2>
             <p>
-              {selection
+              {selection?.alt
                 ? 'Predicted score plus ClinVar / gnomAD for the selected cell.'
                 : 'Select a heatmap cell to inspect evidence.'}
             </p>
           </div>
-          {selection ? (
+          {selection && !selection.alt && (
+            <p className="panel-placeholder">
+              Residue {protein.sequence[selection.position - 1]}
+              {selection.position} selected. Pick a substitution in its highlighted heatmap
+              column.
+            </p>
+          )}
+          {selection?.alt ? (
             <EvidencePanel
               sequence={protein.sequence}
               predictions={predictions}
@@ -129,14 +136,14 @@ function ProteinView({ protein, predictions, structure, variants, clinvarMeta, s
               clinvarTotal={clinvarMeta.total}
             />
           ) : (
-            <p className="panel-placeholder">No residue selected.</p>
+            !selection && <p className="panel-placeholder">No residue selected.</p>
           )}
         </section>
 
         <section className="panel">
           <div className="panel-heading">
             <h2>Structure</h2>
-            <p>AlphaFold model coloured by pLDDT. Selection follows the heatmap.</p>
+            <p>AlphaFold model coloured by pLDDT. Click a residue to find it in the heatmap.</p>
           </div>
           {structure ? (
             <StructureViewer cifUrl={structure.cifUrl} />

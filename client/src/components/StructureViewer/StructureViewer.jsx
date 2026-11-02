@@ -5,7 +5,11 @@ import { Script } from 'molstar/lib/mol-script/script';
 // Selection lives under query/, not next to structure/:
 //   mol-model/structure/query/selection
 // Re-exported from the structure barrel for a shorter import:
-import { StructureSelection } from 'molstar/lib/mol-model/structure';
+import {
+  StructureElement,
+  StructureProperties,
+  StructureSelection,
+} from 'molstar/lib/mol-model/structure';
 import 'molstar/build/viewer/molstar.css';
 import { useViewState } from '../../state/ViewState';
 import './styles.css';
@@ -37,12 +41,29 @@ function highlightResidue(plugin, position) {
   plugin.managers.camera.focusLoci(loci);
 }
 
+// Residue number (label_seq_id, 1-based like UniProt) under a click, or null for
+// clicks on empty space or on anything that is not a residue.
+function residueAt(loci) {
+  if (!StructureElement.Loci.is(loci)) return null;
+  const location = StructureElement.Loci.getFirstLocation(loci);
+  return location ? StructureProperties.residue.label_seq_id(location) : null;
+}
+
 export default function StructureViewer({ cifUrl }) {
-  const selectedPosition = useViewState().selection?.position ?? null;
+  const { selection, setSelection } = useViewState();
+  const selectedPosition = selection?.position ?? null;
   const containerRef = useRef(null);
   const viewerRef = useRef(null);
   const selectedPositionRef = useRef(selectedPosition);
   selectedPositionRef.current = selectedPosition;
+
+  // Read through a ref so the Mol* subscription, made once per structure, always
+  // sees the current selection.
+  const onResidueClickRef = useRef(null);
+  onResidueClickRef.current = (position) => {
+    // Clicking the residue that is already selected keeps its chosen substitution.
+    if (position !== selectedPositionRef.current) setSelection({ position, alt: null });
+  };
 
   // Effect 1: create viewer + load structure when cifUrl changes.
   useEffect(() => {
@@ -57,6 +78,7 @@ export default function StructureViewer({ cifUrl }) {
 
     let disposed = false;
     let viewer;
+    let clickSubscription;
 
     Viewer.create(container, {
       layoutIsExpanded: false,
@@ -76,6 +98,11 @@ export default function StructureViewer({ cifUrl }) {
         }
         viewer = instance;
         viewerRef.current = instance;
+
+        clickSubscription = instance.plugin.behaviors.interaction.click.subscribe(({ current }) => {
+          const position = residueAt(current.loci);
+          if (position != null) onResidueClickRef.current(position);
+        });
 
         await instance.loadStructureFromUrl(cifUrl, 'mmcif');
         if (disposed) return;
@@ -97,6 +124,7 @@ export default function StructureViewer({ cifUrl }) {
 
     return () => {
       disposed = true;
+      clickSubscription?.unsubscribe();
       viewerRef.current = null;
       viewer?.dispose();
       container.remove();

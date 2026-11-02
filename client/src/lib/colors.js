@@ -4,7 +4,7 @@
 // ---- Predicted score ---------------------------------------------------------
 // Diverging around 0 (the wild-type score): red = less tolerated, blue = preferred.
 // Scores beyond the domain are clamped to the end colours.
-export const SCORE_DOMAIN = [-4, 4];
+export const SCORE_DOMAIN = [-10, 4];
 
 export function scoreColor(score) {
   const [min, max] = SCORE_DOMAIN;

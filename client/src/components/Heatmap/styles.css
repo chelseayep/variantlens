@@ -31,6 +31,23 @@
   color: #5a6b64;
 }
 
+.heatmap-colhead {
+  cursor: pointer;
+  border-radius: 3px;
+  transition: background-color 150ms, color 150ms;
+}
+
+.heatmap-colhead:hover {
+  background: rgba(15, 107, 92, 0.12);
+}
+
+.heatmap-colhead-selected,
+.heatmap-colhead-selected:hover {
+  background: #15201c;
+  color: #fff;
+  font-weight: 600;
+}
+
 .heatmap-cell-selected {
   outline: 2px solid #15201c;
   outline-offset: -2px;
@@ -39,4 +56,17 @@
 
 .heatmap-cell-known {
   box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.4);
+}
+
+/* The selected residue's column is framed on both sides. Listed after
+   .heatmap-cell-known so the frame wins; the combined rule keeps both marks. */
+.heatmap-col-selected {
+  box-shadow: inset 2px 0 0 #15201c, inset -2px 0 0 #15201c;
+}
+
+.heatmap-col-selected.heatmap-cell-known {
+  box-shadow:
+    inset 2px 0 0 #15201c,
+    inset -2px 0 0 #15201c,
+    inset 0 0 0 1px rgba(0, 0, 0, 0.4);
 }
