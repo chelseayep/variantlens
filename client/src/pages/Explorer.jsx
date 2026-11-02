@@ -3,13 +3,23 @@ import Search from '../components/Search';
 import Heatmap from '../components/Heatmap/Heatmap';
 import StructureViewer from '../components/StructureViewer/StructureViewer';
 import EvidencePanel from '../components/EvidencePanel/EvidencePanel';
+import Filters from '../components/Filters/Filters';
+import ScorerToggle, { SCORERS } from '../components/ScorerToggle/ScorerToggle';
+import ScoreComparison from '../components/ScoreComparison/ScoreComparison';
 import useProtein from '../hooks/useProtein';
+import useEsm2 from '../hooks/useEsm2';
+import useFilteredVariants from '../hooks/useFilteredVariants';
+import placeholderAlphaMissense from '../lib/placeholderAlphaMissense';
 import { ViewStateProvider, useViewState } from '../state/ViewState';
 
 export default function Explorer() {
   const [accession, setAccession] = useState(null);
+  const [model, setModel] = useState('esm2');
+  // AlphaMissense is a client-side placeholder built from ESM-2 until the
+  // server serves the real scores, so it needs the ESM-2 matrix underneath.
+  const fetchModel = model === 'alphamissense' ? 'esm2' : model;
   const { protein, predictions, structure, variants, clinvarMeta, status, error, reload } =
-    useProtein(accession);
+    useProtein(accession, fetchModel);
 
   function handleSearch(next) {
     if (!next) return;
@@ -18,10 +28,11 @@ export default function Explorer() {
     else setAccession(next);
   }
 
+  // Switching scorer keeps the old heatmap up, so only the first load needs a banner.
   const loadingMessage =
     status.protein === 'loading'
       ? 'Loading protein…'
-      : status.predictions === 'loading'
+      : status.predictions === 'loading' && !predictions
         ? 'Scoring sequence…'
         : null;
 
@@ -64,6 +75,8 @@ export default function Explorer() {
             variants={variants}
             clinvarMeta={clinvarMeta}
             status={status}
+            model={model}
+            onModelChange={setModel}
           />
         </ViewStateProvider>
       )}
@@ -71,8 +84,18 @@ export default function Explorer() {
   );
 }
 
-function ProteinView({ protein, predictions, structure, variants, clinvarMeta, status }) {
-  const { selection } = useViewState();
+function ProteinView({
+  protein,
+  predictions,
+  structure,
+  variants,
+  clinvarMeta,
+  status,
+  model,
+  onModelChange,
+}) {
+  const { selection, setFilters } = useViewState();
+  const sequence = protein.sequence;
 
   const variantByKey = useMemo(() => {
     const byKey = new Map();
@@ -81,6 +104,21 @@ function ProteinView({ protein, predictions, structure, variants, clinvarMeta, s
     }
     return byKey;
   }, [variants]);
+
+  const esm2 = useEsm2(protein.accession, predictions);
+  const alphaMissense = useMemo(
+    () => (esm2 ? placeholderAlphaMissense(esm2, sequence) : null),
+    [esm2, sequence],
+  );
+  const shown = model === 'alphamissense' && alphaMissense ? alphaMissense : predictions;
+  const filter = useFilteredVariants({ matrix: shown, alphaMissense, sequence, variantByKey });
+  const scorer = SCORERS.find((s) => s.id === shown.model);
+
+  function changeModel(next) {
+    // Score cut-offs mean different things on different scorers.
+    setFilters({ scoreRange: null });
+    onModelChange(next);
+  }
 
   return (
     <div className="explorer-body">
@@ -92,8 +130,9 @@ function ProteinView({ protein, predictions, structure, variants, clinvarMeta, s
           </span>
         </div>
         <div className="protein-flags">
-          <span className="flag">{predictions.model}</span>
-          {predictions.cached && <span className="flag flag-muted">cached</span>}
+          <span className="flag">{scorer?.label ?? shown.model}</span>
+          {shown.placeholder && <span className="flag flag-demo">demo data</span>}
+          {shown.cached && <span className="flag flag-muted">cached</span>}
           {status.variants === 'loading' && <span className="flag flag-muted">loading variants…</span>}
           {status.variants === 'error' && <span className="flag flag-muted">variants unavailable</span>}
           {status.variants === 'ready' && (
@@ -103,12 +142,31 @@ function ProteinView({ protein, predictions, structure, variants, clinvarMeta, s
       </div>
 
       <section className="panel">
-        <div className="panel-heading">
-          <h2>Mutational landscape</h2>
-          <p>Click a cell to select a substitution. Outlined cells have ClinVar or gnomAD data.</p>
+        <div className="panel-heading panel-heading-row">
+          <div>
+            <h2>Mutational landscape</h2>
+            <p>Click a cell to select a substitution, or a residue letter to select the whole column.</p>
+          </div>
+          <ScorerToggle
+            value={model}
+            onChange={changeModel}
+            busy={status.predictions === 'loading'}
+          />
         </div>
-        <Heatmap sequence={protein.sequence} predictions={predictions} variantByKey={variantByKey} />
+        <Heatmap
+          sequence={sequence}
+          predictions={shown}
+          variantByKey={variantByKey}
+          filter={filter}
+        />
       </section>
+
+      <Filters
+        matrix={shown}
+        sequence={sequence}
+        result={filter}
+        alphaMissenseAvailable={Boolean(alphaMissense)}
+      />
 
       <div className="explorer-split">
         <section className="panel">
@@ -122,15 +180,15 @@ function ProteinView({ protein, predictions, structure, variants, clinvarMeta, s
           </div>
           {selection && !selection.alt && (
             <p className="panel-placeholder">
-              Residue {protein.sequence[selection.position - 1]}
+              Residue {sequence[selection.position - 1]}
               {selection.position} selected. Pick a substitution in its highlighted heatmap
               column.
             </p>
           )}
           {selection?.alt ? (
             <EvidencePanel
-              sequence={protein.sequence}
-              predictions={predictions}
+              sequence={sequence}
+              predictions={shown}
               variantByKey={variantByKey}
               clinvarTruncated={clinvarMeta.truncated}
               clinvarTotal={clinvarMeta.total}
@@ -156,6 +214,30 @@ function ProteinView({ protein, predictions, structure, variants, clinvarMeta, s
           )}
         </section>
       </div>
+
+      <section className="panel panel-spaced">
+        <div className="panel-heading">
+          <h2>
+            ESM-2 vs AlphaMissense
+            <span className="demo-tag">placeholder AlphaMissense</span>
+          </h2>
+          <p>
+            One dot per substitution. Shaded corners are where the two scorers disagree. Click a dot
+            to select it everywhere.
+          </p>
+        </div>
+        {esm2 && alphaMissense ? (
+          <ScoreComparison
+            esm2={esm2}
+            alphaMissense={alphaMissense}
+            sequence={sequence}
+            variantByKey={variantByKey}
+            filter={filter}
+          />
+        ) : (
+          <p className="panel-placeholder">Loading ESM-2 scores…</p>
+        )}
+      </section>
     </div>
   );
 }
