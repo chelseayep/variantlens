@@ -1,9 +1,18 @@
+from contextlib import asynccontextmanager
+
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel
 
 from .scorers import ALPHABET, get_scorer
 
-app = FastAPI(title="Variant effect inference")
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    get_scorer("esm2")  # imports esm2.py, which loads the weights
+    yield
+
+
+app = FastAPI(title="Variant effect inference", lifespan=lifespan)
 
 
 class ScoreRequest(BaseModel):

@@ -23,14 +23,16 @@ class ScoreResult:
 
 Scorer = Callable[[str], ScoreResult]
 
-AVAILABLE = ("blosum62",)
+AVAILABLE = ("blosum62", "esm2")
 
 
 def get_scorer(name: str) -> Scorer:
-    # Imported lazily so that adding the ESM-2 scorer later does not make every
-    # request pay for loading a 2.5 GB model.
     if name == "blosum62":
         from .blosum import score
+
+        return score
+    if name == "esm2":
+        from .esm2 import score
 
         return score
     raise KeyError(name)
