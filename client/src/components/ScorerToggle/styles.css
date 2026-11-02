@@ -1,0 +1,50 @@
+.scorer-toggle {
+  display: inline-flex;
+  padding: 3px;
+  gap: 2px;
+  border-radius: 999px;
+  background: #e8ece9;
+}
+
+.scorer-toggle button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: 0;
+  border-radius: 999px;
+  padding: 6px 14px;
+  background: none;
+  color: var(--ink-muted);
+  font-size: 0.85rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 180ms, color 180ms, box-shadow 180ms;
+}
+
+.scorer-toggle button:hover {
+  color: var(--ink);
+}
+
+.scorer-toggle button.is-on {
+  background: var(--bg-elevated);
+  color: var(--accent);
+  font-weight: 600;
+  box-shadow: 0 1px 3px rgba(21, 32, 28, 0.15);
+}
+
+.scorer-tag {
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: #fff3d6;
+  color: #8a5a00;
+  font-size: 0.66rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.scorer-spinner {
+  margin: 0;
+  width: 0.8em;
+  height: 0.8em;
+}
