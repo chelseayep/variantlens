@@ -1,4 +1,5 @@
 import { useMemo } from 'react';
+import { useViewState } from '../../state/ViewState';
 import './styles.css';
 
 function percentileRank(sorted, value) {
@@ -22,15 +23,15 @@ function formatFrequency(freq) {
   return freq.toPrecision(3);
 }
 
+// Render only while a cell is selected; the explorer shows a placeholder otherwise.
 export default function EvidencePanel({
-  selected,
   sequence,
   predictions,
   variantByKey,
   clinvarTruncated,
   clinvarTotal,
 }) {
-  const { position, alt } = selected;
+  const { position, alt } = useViewState().selection;
   const ref = sequence[position - 1];
   const label = `${ref}${position}${alt}`;
 

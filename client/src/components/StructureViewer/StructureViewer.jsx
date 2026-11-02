@@ -7,6 +7,7 @@ import { Script } from 'molstar/lib/mol-script/script';
 // Re-exported from the structure barrel for a shorter import:
 import { StructureSelection } from 'molstar/lib/mol-model/structure';
 import 'molstar/build/viewer/molstar.css';
+import { useViewState } from '../../state/ViewState';
 import './styles.css';
 
 function highlightResidue(plugin, position) {
@@ -36,7 +37,8 @@ function highlightResidue(plugin, position) {
   plugin.managers.camera.focusLoci(loci);
 }
 
-export default function StructureViewer({ cifUrl, selectedPosition }) {
+export default function StructureViewer({ cifUrl }) {
+  const selectedPosition = useViewState().selection?.position ?? null;
   const containerRef = useRef(null);
   const viewerRef = useRef(null);
   const selectedPositionRef = useRef(selectedPosition);

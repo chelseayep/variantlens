@@ -1,25 +1,17 @@
 import { Fragment } from 'react';
+import { scoreColor } from '../../lib/colors';
+import { useViewState } from '../../state/ViewState';
 import './styles.css';
 
-function colorFor(score) {
-  const t = Math.max(-4, Math.min(4, score)) / 4;
-  if (t < 0) {
-    const channel = Math.round(255 * (1 + t));
-    return `rgb(255, ${channel}, ${channel})`;
-  }
-  const channel = Math.round(255 * (1 - t));
-  return `rgb(${channel}, ${channel}, 255)`;
-}
-
-
-export default function Heatmap({ sequence, predictions, variantByKey, selected, setSelected }) {
+export default function Heatmap({ sequence, predictions, variantByKey }) {
+  const { selection: selected, setSelection } = useViewState();
   const columns = sequence.length;
   const rows = predictions.alphabet.split('');
 
   function handleClick(event) {
     const {position, alt} = event.target.dataset;
     if (!position || !alt) return;
-    setSelected({position: Number(position), alt});
+    setSelection({position: Number(position), alt});
   }
 
   return (
@@ -53,7 +45,7 @@ export default function Heatmap({ sequence, predictions, variantByKey, selected,
                 <div
                   key={`${mutant}-${col}`}
                   className={className}
-                  style={{ background: colorFor(score) }}
+                  style={{ background: scoreColor(score) }}
                   title={`${sequence[col]}${col + 1}${mutant}  ${score}`}
                   data-position={col + 1}
                   data-alt={mutant}

@@ -9,6 +9,8 @@ __pycache__/
 .venv/
 venv/
 
+client/dist/
+
 # model weights / caches are mounted as docker volumes, never committed
 .cache/
 *.pt
