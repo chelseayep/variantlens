@@ -26,7 +26,8 @@ function messageFor(err) {
  * because the other calls are meaningless without it; predictions, structure and
  * variants then load in parallel. A missing structure or variant list is not fatal.
  *
- * Changing `accession` or `model` cancels any requests still in flight.
+ * Changing `model` refetches only the predictions, and keeps the previous matrix
+ * on screen until the new one arrives. Changing `accession` starts over.
  */
 export default function useProtein(accession, model = 'esm2') {
   const [state, setState] = useState(EMPTY);
@@ -40,10 +41,7 @@ export default function useProtein(accession, model = 'esm2') {
 
     const controller = new AbortController();
     const { signal } = controller;
-    const update = (patch) => {
-      if (signal.aborted) return;
-      setState((prev) => ({ ...prev, ...patch, status: { ...prev.status, ...patch.status } }));
-    };
+    const update = updaterFor(setState, signal);
 
     setState({ ...EMPTY, status: { ...IDLE_STATUS, protein: 'loading' } });
 
@@ -57,13 +55,8 @@ export default function useProtein(accession, model = 'esm2') {
       }
       update({
         protein,
-        status: { protein: 'ready', predictions: 'loading', structure: 'loading', variants: 'loading' },
+        status: { protein: 'ready', structure: 'loading', variants: 'loading' },
       });
-
-      api
-        .getPredictions(accession, model, { signal })
-        .then((predictions) => update({ predictions, status: { predictions: 'ready' } }))
-        .catch((err) => update({ error: messageFor(err), status: { predictions: 'error' } }));
 
       api
         .getStructure(accession, { signal })
@@ -83,9 +76,36 @@ export default function useProtein(accession, model = 'esm2') {
     })();
 
     return () => controller.abort();
-  }, [accession, model, attempt]);
+  }, [accession, attempt]);
+
+  const proteinReady = state.status.protein === 'ready';
+
+  useEffect(() => {
+    if (!accession || !proteinReady) return undefined;
+
+    const controller = new AbortController();
+    const { signal } = controller;
+    const update = updaterFor(setState, signal);
+
+    update({ error: null, status: { predictions: 'loading' } });
+    api
+      .getPredictions(accession, model, { signal })
+      .then((predictions) => update({ predictions, status: { predictions: 'ready' } }))
+      .catch((err) => update({ error: messageFor(err), status: { predictions: 'error' } }));
+
+    return () => controller.abort();
+  }, [accession, model, attempt, proteinReady]);
 
   const reload = useCallback(() => setAttempt((n) => n + 1), []);
 
   return { ...state, reload };
+}
+
+// Merges a partial state (including a partial `status`) unless the request it
+// belongs to has been cancelled.
+function updaterFor(setState, signal) {
+  return (patch) => {
+    if (signal.aborted) return;
+    setState((prev) => ({ ...prev, ...patch, status: { ...prev.status, ...patch.status } }));
+  };
 }
