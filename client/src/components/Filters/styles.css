@@ -1,0 +1,328 @@
+.filters-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.filters-summary {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.filters-badge {
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: #e8ece9;
+  color: var(--ink-muted);
+  font-size: 0.82rem;
+  transition: background-color 200ms, color 200ms;
+}
+
+.filters-badge strong {
+  color: var(--ink);
+}
+
+.filters-badge.is-active {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.filters-badge.is-active strong {
+  color: var(--accent);
+}
+
+.filters-reset {
+  border: 1px solid var(--line);
+  background: var(--bg-elevated);
+  color: var(--ink);
+  border-radius: 8px;
+  padding: 6px 12px;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+
+.filters-reset:hover:not(:disabled) {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.filters-reset:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.filters-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px 22px;
+}
+
+.filter-group {
+  min-width: 0;
+  margin: 0;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #f9fbfa;
+}
+
+.filter-group legend {
+  float: left;
+  width: 100%;
+  margin-bottom: 8px;
+  padding: 0;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.filter-note {
+  clear: both;
+  margin: 8px 0 0;
+  color: var(--ink-muted);
+  font-size: 0.76rem;
+}
+
+/* ---- Range slider ---------------------------------------------------------- */
+
+.range-slider-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 0.85rem;
+}
+
+.range-slider-label {
+  font-weight: 600;
+}
+
+.range-slider-values {
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+
+.range-slider-track {
+  position: relative;
+  height: 28px;
+}
+
+.range-slider-track::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 12px;
+  height: 4px;
+  border-radius: 999px;
+  background: var(--line);
+}
+
+.range-slider-fill {
+  position: absolute;
+  top: 12px;
+  height: 4px;
+  border-radius: 999px;
+  background: var(--accent);
+  transition: left 60ms, right 60ms;
+}
+
+.range-slider input[type='range'] {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  margin: 0;
+  background: none;
+  pointer-events: none;
+  appearance: none;
+  -webkit-appearance: none;
+}
+
+.range-slider input[type='range']::-webkit-slider-runnable-track {
+  height: 28px;
+  background: none;
+}
+
+.range-slider input[type='range']::-moz-range-track {
+  background: none;
+}
+
+/* margin-top centres the 16px thumb on the 4px line at y = 12–16px. */
+.range-slider input[type='range']::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  margin-top: 6px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  border: 2px solid var(--accent);
+  background: #fff;
+  box-shadow: 0 1px 3px rgba(21, 32, 28, 0.25);
+  cursor: grab;
+  pointer-events: auto;
+  transition: transform 120ms;
+}
+
+.range-slider input[type='range']::-moz-range-thumb {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  border: 2px solid var(--accent);
+  background: #fff;
+  cursor: grab;
+  pointer-events: auto;
+}
+
+.range-slider input[type='range']:active::-webkit-slider-thumb {
+  cursor: grabbing;
+  transform: scale(1.15);
+}
+
+.range-slider input[type='range']:focus-visible::-webkit-slider-thumb {
+  outline: 3px solid rgba(15, 107, 92, 0.35);
+}
+
+.range-slider-scale {
+  display: flex;
+  justify-content: space-between;
+  color: var(--ink-muted);
+  font-size: 0.72rem;
+}
+
+.range-slider.is-disabled {
+  opacity: 0.5;
+}
+
+/* ---- Chips, segmented control, checkboxes, stars -------------------------- */
+
+.filter-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.filter-chip {
+  border: 1px solid var(--line);
+  background: var(--bg-elevated);
+  color: var(--ink-muted);
+  border-radius: 999px;
+  padding: 3px 10px;
+  font-size: 0.76rem;
+  cursor: pointer;
+  transition: background-color 150ms, color 150ms, border-color 150ms;
+}
+
+.filter-chip:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.filter-chip.is-on {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+
+.filter-segmented {
+  clear: both;
+  display: flex;
+  flex-wrap: wrap;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  overflow: hidden;
+  background: var(--bg-elevated);
+}
+
+.filter-segmented button {
+  flex: 1 1 auto;
+  border: 0;
+  border-right: 1px solid var(--line);
+  background: none;
+  padding: 6px 8px;
+  font-size: 0.8rem;
+  color: var(--ink-muted);
+  cursor: pointer;
+}
+
+.filter-segmented button:last-child {
+  border-right: 0;
+}
+
+.filter-segmented button.is-on {
+  background: var(--accent);
+  color: #fff;
+}
+
+.filter-checks {
+  clear: both;
+  display: grid;
+  gap: 4px;
+}
+
+.filter-check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.82rem;
+  cursor: pointer;
+}
+
+.filter-check input {
+  accent-color: var(--accent);
+  margin: 0;
+}
+
+.filter-swatch {
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+  flex: none;
+}
+
+.filter-stars {
+  clear: both;
+  display: flex;
+  gap: 4px;
+}
+
+.filter-stars button {
+  min-width: 34px;
+  border: 1px solid var(--line);
+  background: var(--bg-elevated);
+  border-radius: 6px;
+  padding: 4px 6px;
+  font-size: 0.9rem;
+  color: #c4ccc8;
+  cursor: pointer;
+}
+
+.filter-stars button:first-child {
+  font-size: 0.76rem;
+  color: var(--ink-muted);
+}
+
+.filter-stars button[aria-checked='true']:first-child {
+  background: var(--accent-soft);
+  color: var(--accent);
+  border-color: var(--accent);
+}
+
+.filter-stars button.is-on {
+  color: #e0a100;
+  border-color: #e9c46a;
+  background: #fff8e6;
+}
+
+@media (max-width: 960px) {
+  .filters-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 640px) {
+  .filters-grid {
+    grid-template-columns: 1fr;
+  }
+}
