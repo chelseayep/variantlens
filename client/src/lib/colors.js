@@ -73,3 +73,24 @@ export function alphaMissenseClass(score) {
 export function alphaMissenseColor(score) {
   return ALPHAMISSENSE_CLASSES.find((c) => score < c.max).color;
 }
+
+// Continuous version for heatmap cells: benign blue, through grey, to pathogenic red.
+const AM_STOPS = [
+  [0, [61, 91, 169]],
+  [0.45, [226, 227, 230]],
+  [1, [237, 28, 36]],
+];
+
+export function alphaMissenseGradient(score) {
+  const s = Math.max(0, Math.min(1, score));
+  const upper = AM_STOPS.findIndex(([at]) => s <= at);
+  if (upper <= 0) return `rgb(${AM_STOPS[0][1].join(', ')})`;
+  const [a, from] = AM_STOPS[upper - 1];
+  const [b, to] = AM_STOPS[upper];
+  const t = (s - a) / (b - a);
+  const mix = from.map((c, i) => Math.round(c + (to[i] - c) * t));
+  return `rgb(${mix.join(', ')})`;
+}
+
+// Cells with no score (wild type for AlphaMissense, which does not score it).
+export const NO_SCORE_COLOR = '#e3e8e5';

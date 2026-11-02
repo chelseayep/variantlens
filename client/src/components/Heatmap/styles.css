@@ -18,6 +18,46 @@
   width: 14px;
   height: 14px;
   cursor: pointer;
+  transition: opacity 200ms;
+}
+
+.heatmap-cell-dimmed {
+  opacity: 0.12;
+}
+
+.heatmap-legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 10px;
+  color: var(--ink-muted);
+  font-size: 0.78rem;
+}
+
+.heatmap-legend-bar {
+  width: 180px;
+  height: 10px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+}
+
+.heatmap-legend-known {
+  margin-left: auto;
+  padding-left: 18px;
+  position: relative;
+}
+
+.heatmap-legend-known::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 50%;
+  width: 11px;
+  height: 11px;
+  transform: translateY(-50%);
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.5);
+  background: #f4c7c7;
 }
 
 .heatmap-cell:hover {
