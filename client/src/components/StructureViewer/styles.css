@@ -12,3 +12,68 @@
   position: absolute;
   inset: 0;
 }
+
+.color-by {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.85rem;
+  color: var(--ink-muted);
+}
+
+.color-by select {
+  font: inherit;
+  color: var(--ink);
+  padding: 5px 8px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #fff;
+  max-width: 100%;
+}
+
+.color-by select:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.color-legend {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 10px;
+  font-size: 0.8rem;
+  color: var(--ink-muted);
+}
+
+.color-legend-title {
+  color: var(--ink);
+  font-weight: 500;
+}
+
+.color-legend-scale,
+.color-legend-swatches {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+}
+
+.color-legend-scale {
+  gap: 8px;
+}
+
+.color-legend-bar {
+  width: 180px;
+  height: 10px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+}
+
+.color-legend-swatch {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  margin-right: 5px;
+  border-radius: 2px;
+  vertical-align: -1px;
+}

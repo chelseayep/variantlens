@@ -94,3 +94,32 @@ export function alphaMissenseGradient(score) {
 
 // Cells with no score (wild type for AlphaMissense, which does not score it).
 export const NO_SCORE_COLOR = '#e3e8e5';
+
+// ---- Per-residue sensitivity (3D colouring) -------------------------------------
+// One-directional: 0 = tolerant (pale yellow) to 1 = intolerant (dark red).
+export const SENSITIVITY_STOPS = [
+  [0, [255, 247, 188]],
+  [0.5, [253, 141, 60]],
+  [1, [165, 0, 38]],
+];
+
+function interpolate(stops, t) {
+  const s = Math.max(0, Math.min(1, t));
+  const upper = stops.findIndex(([at]) => s <= at);
+  if (upper <= 0) return stops[0][1];
+  const [a, from] = stops[upper - 1];
+  const [b, to] = stops[upper];
+  const k = (s - a) / (b - a);
+  return from.map((c, i) => Math.round(c + (to[i] - c) * k));
+}
+
+const toHex = (rgb) => `#${rgb.map((c) => c.toString(16).padStart(2, '0')).join('')}`;
+
+/** Hex colour for t in [0, 1], where 1 is the most intolerant. */
+export function sensitivityColor(t) {
+  return toHex(interpolate(SENSITIVITY_STOPS, t));
+}
+
+export const SENSITIVITY_GRADIENT = `linear-gradient(to right, ${SENSITIVITY_STOPS.map(
+  ([at, rgb]) => `${toHex(rgb)} ${at * 100}%`,
+).join(', ')})`;

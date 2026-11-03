@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import Search from '../components/Search';
 import Heatmap from '../components/Heatmap/Heatmap';
 import StructureViewer from '../components/StructureViewer/StructureViewer';
+import { ColorBySelect, ColorLegend } from '../components/StructureViewer/ColorBy';
 import EvidencePanel from '../components/EvidencePanel/EvidencePanel';
 import Filters from '../components/Filters/Filters';
 import CustomTracks from '../components/CustomTracks/CustomTracks';
@@ -11,6 +12,7 @@ import useProtein from '../hooks/useProtein';
 import useEsm2 from '../hooks/useEsm2';
 import useFilteredVariants from '../hooks/useFilteredVariants';
 import placeholderAlphaMissense from '../lib/placeholderAlphaMissense';
+import { residueColoring } from '../lib/residueColoring';
 import { ViewStateProvider, useViewState } from '../state/ViewState';
 
 export default function Explorer() {
@@ -115,6 +117,16 @@ function ProteinView({
   const filter = useFilteredVariants({ matrix: shown, alphaMissense, sequence, variantByKey });
   const scorer = SCORERS.find((s) => s.id === shown.model);
 
+  // The structure is always coloured from ESM-2: the AlphaMissense scores are
+  // placeholders and shouldn't drive the most eye-catching view.
+  const [colorMode, setColorMode] = useState('mean');
+  const selectedAlt = selection?.alt ?? null;
+  const effectiveColorMode = colorMode === 'alt' && !selectedAlt ? 'mean' : colorMode;
+  const coloring = useMemo(
+    () => residueColoring({ matrix: esm2, sequence, mode: effectiveColorMode, alt: selectedAlt }),
+    [esm2, sequence, effectiveColorMode, selectedAlt],
+  );
+
   function changeModel(next) {
     // Score cut-offs mean different things on different scorers.
     setFilters({ scoreRange: null });
@@ -202,12 +214,21 @@ function ProteinView({
         </section>
 
         <section className="panel">
-          <div className="panel-heading">
-            <h2>Structure</h2>
-            <p>AlphaFold model coloured by pLDDT. Click a residue to find it in the heatmap.</p>
+          <div className="panel-heading panel-heading-row">
+            <div>
+              <h2>Structure</h2>
+              <p>
+                AlphaFold model. Click a residue to find it in the heatmap.
+                {coloring && model !== 'esm2' && ' Colours use ESM-2 whichever scorer is shown above.'}
+              </p>
+            </div>
+            <ColorBySelect value={effectiveColorMode} onChange={setColorMode} alt={selectedAlt} />
           </div>
           {structure ? (
-            <StructureViewer cifUrl={structure.cifUrl} />
+            <>
+              <StructureViewer cifUrl={structure.cifUrl} residueColors={coloring?.colors ?? null} />
+              <ColorLegend legend={coloring?.legend ?? null} />
+            </>
           ) : (
             <p className="panel-placeholder">
               {status.structure === 'loading'

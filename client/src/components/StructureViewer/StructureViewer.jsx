@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   clearStructureOverpaint,
   setStructureOverpaint,
@@ -18,7 +18,19 @@ import {
 import 'molstar/build/viewer/molstar.css';
 import { useViewState } from '../../state/ViewState';
 import { trackPositions } from '../../lib/customTracks';
+import { RESIDUE_COLOR_THEME, ResidueColorThemeProvider } from './residueColorTheme';
 import './styles.css';
+
+// Swaps the base colouring: per-residue prediction colours, or pLDDT when
+// colors is null. Custom-track overpaint sits on top and is unaffected.
+async function applyColoring(plugin, colors) {
+  const components = plugin.managers.structure.hierarchy.current.structures[0]?.components;
+  if (!components?.length) return;
+  await plugin.managers.structure.component.updateRepresentationsTheme(
+    components,
+    colors ? { color: RESIDUE_COLOR_THEME, colorParams: { colors } } : { color: 'plddt-confidence' },
+  );
+}
 
 // Recolours each visible custom track's residues in its track colour, on top
 // of the pLDDT colouring. Clears first, so hidden or deleted tracks disappear.
@@ -79,8 +91,13 @@ function residueAt(loci) {
   return location ? StructureProperties.residue.label_seq_id(location) : null;
 }
 
-export default function StructureViewer({ cifUrl }) {
+// residueColors: hex colours indexed by residue number, or null for pLDDT.
+export default function StructureViewer({ cifUrl, residueColors = null }) {
   const { selection, setSelection, customTracks } = useViewState();
+  const molColors = useMemo(
+    () => residueColors?.map((hex) => (hex ? Color.fromHexStyle(hex) : null)) ?? null,
+    [residueColors],
+  );
   const selectedPosition = selection?.position ?? null;
   const containerRef = useRef(null);
   const viewerRef = useRef(null);
@@ -133,6 +150,9 @@ export default function StructureViewer({ cifUrl }) {
         viewer = instance;
         viewerRef.current = instance;
 
+        const themes = instance.plugin.representation.structure.themes.colorThemeRegistry;
+        if (!themes.has(ResidueColorThemeProvider)) themes.add(ResidueColorThemeProvider);
+
         clickSubscription = instance.plugin.behaviors.interaction.click.subscribe(({ current }) => {
           const position = residueAt(current.loci);
           if (position != null) onResidueClickRef.current(position);
@@ -175,7 +195,16 @@ export default function StructureViewer({ cifUrl }) {
     highlightResidue(viewer.plugin, selectedPosition);
   }, [selectedPosition]);
 
-  // Effect 3: colour custom-track residues whenever the tracks change.
+  // Effect 3: switch between pLDDT and prediction colouring.
+  useEffect(() => {
+    const viewer = viewerRef.current;
+    if (!ready || !viewer) return;
+    paintQueue.current = paintQueue.current
+      .then(() => applyColoring(viewer.plugin, molColors))
+      .catch((err) => console.error(err));
+  }, [ready, molColors]);
+
+  // Effect 4: colour custom-track residues whenever the tracks change.
   useEffect(() => {
     const viewer = viewerRef.current;
     if (!ready || !viewer) return;
