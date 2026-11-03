@@ -120,7 +120,7 @@ export default function ScoreComparison({ esm2, alphaMissense, sequence, variant
     ctx.fillRect(x(ESM_TOLERATED), y(1), x(xMax) - x(ESM_TOLERATED), y(AM_PATHOGENIC) - y(1));
 
     // Grid, ticks and threshold lines.
-    ctx.font = '11px "IBM Plex Sans", sans-serif';
+    ctx.font = '11px Mulish, sans-serif';
     ctx.fillStyle = '#5a6b64';
     ctx.strokeStyle = '#e3e8e5';
     ctx.lineWidth = 1;

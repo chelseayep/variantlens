@@ -16,8 +16,8 @@ export default function App() {
         <div className="brand">
           <span className="brand-mark" aria-hidden="true" />
           <div>
-            <p className="brand-name">Variant Effect Explorer</p>
-            <p className="brand-tag">Sequence · structure · clinical evidence</p>
+            <p className="brand-name">VariantLens</p>
+            {/* <p className="brand-tag">Sequence · structure · clinical evidence</p> */}
           </div>
         </div>
         <nav className="app-nav" aria-label="Primary">

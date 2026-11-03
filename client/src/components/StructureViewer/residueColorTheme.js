@@ -41,7 +41,7 @@ function ResidueColorTheme(ctx, props) {
 export const ResidueColorThemeProvider = {
   name: RESIDUE_COLOR_THEME,
   label: 'Variant effect',
-  category: 'Variant Effect Explorer',
+  category: 'VariantLens',
   factory: ResidueColorTheme,
   getParams: () => params,
   defaultValues: PD.getDefaultValues(params),

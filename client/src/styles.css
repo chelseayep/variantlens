@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Serif:wght@500;600&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Mulish:wght@200..1000&display=swap');
 
 :root {
   --bg: #f3f6f4;
@@ -12,8 +12,11 @@
   --danger-soft: #f8e4e4;
   --shadow: 0 1px 2px rgba(21, 32, 28, 0.06), 0 8px 24px rgba(21, 32, 28, 0.04);
   --radius: 10px;
-  --font-sans: 'IBM Plex Sans', 'Segoe UI', sans-serif;
-  --font-display: 'IBM Plex Serif', Georgia, serif;
+  --font-sans: 'Mulish', 'Segoe UI', sans-serif;
+  /* Panel headings, gene names, stat numbers. */
+  --font-display: var(--font-sans);
+  /* Site name and page headings. */
+  --font-title: var(--font-sans);
 }
 
 *,
@@ -27,6 +30,7 @@ body {
   min-height: 100vh;
   color: var(--ink);
   font-family: var(--font-sans);
+  font-optical-sizing: auto;
   background:
     radial-gradient(1200px 500px at 10% -10%, #dceee8 0%, transparent 55%),
     radial-gradient(900px 420px at 100% 0%, #e7ece4 0%, transparent 50%),
@@ -34,7 +38,9 @@ body {
 }
 
 button,
-input {
+input,
+select,
+textarea {
   font: inherit;
 }
 
@@ -82,9 +88,10 @@ code {
 
 .brand-name {
   margin: 0;
-  font-family: var(--font-display);
-  font-size: 1.15rem;
-  font-weight: 600;
+  font-family: var(--font-title);
+  font-optical-sizing: auto;
+  font-size: 1.2rem;
+  font-weight: 800;
   letter-spacing: -0.02em;
 }
 
@@ -151,7 +158,9 @@ code {
 
 .explorer-header h1 {
   margin: 0;
-  font-family: var(--font-display);
+  font-family: var(--font-title);
+  font-optical-sizing: auto;
+  font-weight: 800;
   font-size: 2rem;
   letter-spacing: -0.03em;
 }
@@ -383,7 +392,9 @@ code {
 
 .info-hero h1 {
   margin: 0;
-  font-family: var(--font-display);
+  font-family: var(--font-title);
+  font-optical-sizing: auto;
+  font-weight: 800;
   font-size: clamp(2rem, 4vw, 2.6rem);
   letter-spacing: -0.03em;
 }
