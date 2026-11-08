@@ -99,6 +99,7 @@ paths:
       description: |
         Protein-level changes only. ClinVar records with no protein change are omitted.
         gnomAD positions come from the MANE Select transcript.
+        Non-human proteins return an empty list: both sources are human-only.
       parameters:
         - name: accession
           in: path
@@ -141,6 +142,11 @@ components:
         accession: { type: string, example: Q96CV9 }
         id: { type: string, example: OPTN_HUMAN }
         gene: { type: string, example: OPTN }
+        taxonId:
+          type: integer
+          nullable: true
+          example: 9606
+          description: NCBI taxonomy ID. Variants are only looked up for human (9606).
         length: { type: integer, example: 577 }
         sequence: { type: string, example: MSHQPP... }
         features:
