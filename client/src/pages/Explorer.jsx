@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import Search from '../components/Search';
 import Heatmap from '../components/Heatmap/Heatmap';
 import StructureViewer from '../components/StructureViewer/StructureViewer';
@@ -8,16 +8,23 @@ import Filters from '../components/Filters/Filters';
 import CustomTracks from '../components/CustomTracks/CustomTracks';
 import ScorerToggle, { SCORERS } from '../components/ScorerToggle/ScorerToggle';
 import ScoreComparison from '../components/ScoreComparison/ScoreComparison';
+import SaveMenu from '../components/SaveShare/SaveMenu';
+import ShareMenu from '../components/SaveShare/ShareMenu';
 import useProtein from '../hooks/useProtein';
 import useEsm2 from '../hooks/useEsm2';
 import useFilteredVariants from '../hooks/useFilteredVariants';
 import placeholderAlphaMissense from '../lib/placeholderAlphaMissense';
 import { residueColoring } from '../lib/residueColoring';
+import { decodeView, encodeView } from '../lib/viewLink';
 import { ViewStateProvider, useViewState } from '../state/ViewState';
 
 export default function Explorer() {
-  const [accession, setAccession] = useState(null);
-  const [model, setModel] = useState('esm2');
+  // A shared link or saved view to restore once its protein has loaded.
+  const [pendingView, setPendingView] = useState(() => decodeView(window.location.search));
+  // Bumped to remount the view state when a saved view of the same protein opens.
+  const [viewKey, setViewKey] = useState(0);
+  const [accession, setAccession] = useState(pendingView?.accession ?? null);
+  const [model, setModel] = useState(pendingView?.model ?? 'esm2');
   // AlphaMissense is a client-side placeholder built from ESM-2 until the
   // server serves the real scores, so it needs the ESM-2 matrix underneath.
   const fetchModel = model === 'alphamissense' ? 'esm2' : model;
@@ -26,10 +33,27 @@ export default function Explorer() {
 
   function handleSearch(next) {
     if (!next) return;
+    setPendingView(null);
     // Searching the same accession again retries it, e.g. after a timeout.
     if (next === accession) reload();
     else setAccession(next);
   }
+
+  function openView(view) {
+    setPendingView(view);
+    setModel(view.model);
+    setViewKey((k) => k + 1);
+    if (view.accession !== accession?.toUpperCase()) setAccession(view.accession);
+  }
+
+  const initialView =
+    protein && pendingView?.accession === protein.accession.toUpperCase()
+      ? {
+          ...pendingView,
+          selection:
+            pendingView.selection?.position <= protein.length ? pendingView.selection : null,
+        }
+      : null;
 
   // Switching scorer keeps the old heatmap up, so only the first load needs a banner.
   const loadingMessage =
@@ -70,8 +94,14 @@ export default function Explorer() {
       )}
 
       {protein && predictions && (
-        <ViewStateProvider key={accession} storageKey={`ve.customTracks.${protein.accession}`}>
+        <ViewStateProvider
+          key={`${accession}:${viewKey}`}
+          storageKey={`ve.customTracks.${protein.accession}`}
+          initial={initialView}
+        >
           <ProteinView
+            initialColorMode={initialView?.colorMode}
+            onOpenView={openView}
             protein={protein}
             predictions={predictions}
             structure={structure}
@@ -88,6 +118,8 @@ export default function Explorer() {
 }
 
 function ProteinView({
+  initialColorMode,
+  onOpenView,
   protein,
   predictions,
   structure,
@@ -97,7 +129,7 @@ function ProteinView({
   model,
   onModelChange,
 }) {
-  const { selection, setFilters } = useViewState();
+  const { selection, filters, setFilters } = useViewState();
   const sequence = protein.sequence;
 
   const variantByKey = useMemo(() => {
@@ -119,13 +151,25 @@ function ProteinView({
 
   // The structure is always coloured from ESM-2: the AlphaMissense scores are
   // placeholders and shouldn't drive the most eye-catching view.
-  const [colorMode, setColorMode] = useState('mean');
+  const [colorMode, setColorMode] = useState(initialColorMode ?? 'mean');
   const selectedAlt = selection?.alt ?? null;
   const effectiveColorMode = colorMode === 'alt' && !selectedAlt ? 'mean' : colorMode;
   const coloring = useMemo(
     () => residueColoring({ matrix: esm2, sequence, mode: effectiveColorMode, alt: selectedAlt }),
     [esm2, sequence, effectiveColorMode, selectedAlt],
   );
+
+  const view = useMemo(
+    () => ({ accession: protein.accession, model, selection, filters, colorMode }),
+    [protein.accession, model, selection, filters, colorMode],
+  );
+
+  // Keep the address bar on the current view, so a refresh or a copied URL
+  // reopens it. replaceState, so slider drags don't fill the back history.
+  const query = encodeView(view);
+  useEffect(() => {
+    window.history.replaceState(null, '', `?${query}`);
+  }, [query]);
 
   function changeModel(next) {
     // Score cut-offs mean different things on different scorers.
@@ -151,6 +195,10 @@ function ProteinView({
           {status.variants === 'ready' && (
             <span className="flag flag-muted">{variants.length} known variants</span>
           )}
+        </div>
+        <div className="view-actions">
+          <SaveMenu view={view} gene={protein.gene} sequence={sequence} onOpen={onOpenView} />
+          <ShareMenu view={view} sequence={sequence} />
         </div>
       </div>
 
