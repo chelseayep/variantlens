@@ -1,7 +1,11 @@
 import { useEffect, useState } from 'react';
 import { api } from '../api/client';
 
-
+/**
+ * The `model` matrix for `accession`: reuses `current` when the heatmap already
+ * shows that model, otherwise fetches it. `unavailable` is true once the server
+ * has said there is none, e.g. AlphaMissense for a non-human protein.
+ */
 export default function usePredictionMatrix(accession, model, current) {
   const own = current?.model === model ? current : null;
   const key = `${accession}:${model}`;

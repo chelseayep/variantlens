@@ -89,20 +89,6 @@
   font-variant-numeric: tabular-nums;
 }
 
-.demo-tag {
-  display: inline-block;
-  margin-left: 8px;
-  padding: 1px 7px;
-  border-radius: 999px;
-  background: #fff3d6;
-  color: #8a5a00;
-  font-size: 0.68rem;
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-  vertical-align: 2px;
-}
-
 @media (max-width: 640px) {
   .score-comparison-stats {
     grid-template-columns: 1fr;

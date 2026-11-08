@@ -1,8 +1,6 @@
 // AlphaFold DB prediction endpoint. The body is a one-element list, same
 // shape as fixtures/alphafold/*.prediction.json.
 
-
-
 function toStructure(entry) {
   const { entryId, cifUrl, globalMetricValue } = entry;
   if (!entryId || !cifUrl || globalMetricValue == null) {
@@ -17,6 +15,7 @@ function toStructure(entry) {
 }
 
 const USER_AGENT = 'it5007-variant-explorer/0.1 (group4@example.com)';
+
 async function fetchEntry(accession) {
   const url = `https://alphafold.ebi.ac.uk/api/prediction/${encodeURIComponent(accession)}`;
   const response = await fetch(url, {
