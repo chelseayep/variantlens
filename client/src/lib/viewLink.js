@@ -1,8 +1,7 @@
 // A view (protein, scorer, selection, filters, 3D colouring) as URL query
 // params, so it can be shared as a link or stored as a saved view. Only values
 // that differ from the defaults are written, which keeps links short.
-//
-// Stand-in until React Router (roadmap feature 1) owns the URL.
+// Saved views store `encodeView` output, so its format must stay readable.
 import { CLINVAR_CLASSES } from './colors';
 import { DATA_SOURCES, DEFAULT_FILTERS } from './filters';
 
@@ -77,8 +76,27 @@ export function decodeView(search) {
   return { accession, model, selection, filters, colorMode };
 }
 
+/** Query string for a view's router URL: like `encodeView`, minus the accession. */
+export function viewQuery(view) {
+  const params = new URLSearchParams(encodeView(view));
+  params.delete('protein');
+  return params.toString();
+}
+
+/** Router path for a view: the accession in the path, the rest as query params. */
+export function viewPath(view) {
+  const query = viewQuery(view);
+  return `/protein/${view.accession}${query ? `?${query}` : ''}`;
+}
+
+/** The view for a /protein/:accession URL. */
+export function decodeViewPath(accession, search) {
+  const params = new URLSearchParams(search);
+  params.set('protein', accession);
+  return decodeView(params.toString());
+}
+
 /** Absolute link that opens this view. */
 export function viewUrl(view) {
-  const { origin, pathname } = window.location;
-  return `${origin}${pathname}?${encodeView(view)}`;
+  return `${window.location.origin}${viewPath(view)}`;
 }

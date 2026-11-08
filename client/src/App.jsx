@@ -11,7 +11,12 @@ export default function App() {
   return (
     <div className="app-shell">
       <header className="app-header">
-        {/* brand block unchanged */}
+        <Link to="/" className="brand">
+          <span className="brand-mark" aria-hidden="true" />
+          <div>
+            <p className="brand-name">VariantLens</p>
+          </div>
+        </Link>
         <nav className="app-nav" aria-label="Primary">
           <Link
             to="/"
@@ -34,7 +39,9 @@ export default function App() {
           <Route path="*" element={<NotFound />} />
         </Routes>
       </main>
-      {/* footer: also update the "Phase 3 complete" text */}
+      <footer className="app-footer">
+        <span>IT5007 course project · Group 4</span>
+      </footer>
     </div>
   );
 }

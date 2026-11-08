@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import Search from '../components/Search';
 import Heatmap from '../components/Heatmap/Heatmap';
 import StructureViewer from '../components/StructureViewer/StructureViewer';
@@ -15,16 +16,30 @@ import useEsm2 from '../hooks/useEsm2';
 import useFilteredVariants from '../hooks/useFilteredVariants';
 import placeholderAlphaMissense from '../lib/placeholderAlphaMissense';
 import { residueColoring } from '../lib/residueColoring';
-import { decodeView, encodeView } from '../lib/viewLink';
+import { decodeViewPath, viewPath, viewQuery } from '../lib/viewLink';
 import { ViewStateProvider, useViewState } from '../state/ViewState';
 
 export default function Explorer() {
+  const accession = useParams().accession.toUpperCase();
+  const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+
   // A shared link or saved view to restore once its protein has loaded.
-  const [pendingView, setPendingView] = useState(() => decodeView(window.location.search));
+  const [pendingView, setPendingView] = useState(() =>
+    decodeViewPath(accession, searchParams.toString()),
+  );
   // Bumped to remount the view state when a saved view of the same protein opens.
   const [viewKey, setViewKey] = useState(0);
-  const [accession, setAccession] = useState(pendingView?.accession ?? null);
-  const [model, setModel] = useState(pendingView?.model ?? 'esm2');
+  const [model, setModel] = useState(pendingView.model);
+
+  // A new protein (search, link, back button) restores whatever view its URL
+  // carries. Within one protein the URL follows the view, not the other way.
+  useEffect(() => {
+    const view = decodeViewPath(accession, searchParams.toString());
+    setPendingView(view);
+    setModel(view.model);
+  }, [accession]);
+
   // AlphaMissense is a client-side placeholder built from ESM-2 until the
   // server serves the real scores, so it needs the ESM-2 matrix underneath.
   const fetchModel = model === 'alphamissense' ? 'esm2' : model;
@@ -32,18 +47,22 @@ export default function Explorer() {
     useProtein(accession, fetchModel);
 
   function handleSearch(next) {
-    if (!next) return;
-    setPendingView(null);
+    const acc = next?.trim().toUpperCase();
+    if (!acc) return;
     // Searching the same accession again retries it, e.g. after a timeout.
-    if (next === accession) reload();
-    else setAccession(next);
+    if (acc === accession) reload();
+    else navigate(`/protein/${acc}`);
   }
 
   function openView(view) {
-    setPendingView(view);
-    setModel(view.model);
-    setViewKey((k) => k + 1);
-    if (view.accession !== accession?.toUpperCase()) setAccession(view.accession);
+    navigate(viewPath(view));
+    // Another protein is restored by the accession effect. Setting state here
+    // would remount the current protein first, and its URL write would win.
+    if (view.accession === accession) {
+      setPendingView(view);
+      setModel(view.model);
+      setViewKey((k) => k + 1);
+    }
   }
 
   const initialView =
@@ -82,18 +101,8 @@ export default function Explorer() {
         </p>
       )}
 
-      {!loadingMessage && !protein && !error && (
-        <div className="explorer-empty">
-          <p>No protein loaded yet.</p>
-          <p className="explorer-empty-hint">
-            Examples: <button type="button" className="text-button" onClick={() => handleSearch('Q96CV9')}>Q96CV9</button>
-            {' · '}
-            <button type="button" className="text-button" onClick={() => handleSearch('P38398')}>P38398</button>
-          </p>
-        </div>
-      )}
-
-      {protein && predictions && (
+      {/* For one render after navigating, the hook still holds the previous protein. */}
+      {protein && predictions && protein.accession.toUpperCase() === accession && (
         <ViewStateProvider
           key={`${accession}:${viewKey}`}
           storageKey={`ve.customTracks.${protein.accession}`}
@@ -165,10 +174,12 @@ function ProteinView({
   );
 
   // Keep the address bar on the current view, so a refresh or a copied URL
-  // reopens it. replaceState, so slider drags don't fill the back history.
-  const query = encodeView(view);
+  // reopens it. replace, so slider drags don't fill the back history.
+  const [, setSearchParams] = useSearchParams();
+  const query = viewQuery(view);
   useEffect(() => {
-    window.history.replaceState(null, '', `?${query}`);
+    setSearchParams(query, { replace: true });
+    // Not a dependency: setSearchParams changes identity whenever the URL does.
   }, [query]);
 
   function changeModel(next) {
