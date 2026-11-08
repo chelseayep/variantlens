@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { mergeVariants } = require('../src/services/variants');
+const { getVariants, mergeVariants } = require('../src/services/variants');
 
 function gnomad(overrides) {
   return {
@@ -99,4 +99,13 @@ test('output is sorted by position, then alt', () => {
   );
 
   assert.deepEqual(rows.map((r) => `${r.position}${r.alt}`), ['545Q', '545W', '600V']);
+});
+
+test('a non-human protein gets no variants, without querying anything', async () => {
+  // Chicken lysozyme: its gene symbol LYZ would otherwise match human ClinVar records.
+  const result = await getVariants({ accession: 'P00698', gene: 'LYZ', sequence: 'KVF', taxonId: 9031 });
+
+  assert.deepEqual(result.variants, []);
+  assert.equal(result.maneTranscript, null);
+  assert.equal(result.cached, false);
 });
