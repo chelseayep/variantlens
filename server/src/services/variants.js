@@ -2,6 +2,8 @@ const { getManeTranscript, getGnomadVariants } = require('./gnomad');
 const { getClinVarVariants } = require('./clinvar');
 const VariantSet = require('../models/VariantSet');
 
+const HUMAN_TAXON_ID = 9606;
+
 // ClinVar review statuses, strongest first.
 const REVIEW_RANK = [
   'practice guideline',
@@ -99,22 +101,28 @@ function toPublic(doc, cached) {
   };
 }
 
-async function getVariants({ accession, gene, sequence }) {
+function noVariants(accession, gene) {
+  return toPublic({
+    accession,
+    gene,
+    maneTranscript: null,
+    variants: [],
+    clinvarTotal: 0,
+    clinvarTruncated: false,
+    fetchedAt: new Date(),
+  }, false);
+}
+
+async function getVariants({ accession, gene, sequence, taxonId }) {
+  // ClinVar and gnomAD are human-only and are queried by gene symbol, so any
+  // other species would pick up its human namesake's variants (chicken LYZ).
+  if (taxonId !== HUMAN_TAXON_ID) return noVariants(accession, gene);
+
   const cached = await VariantSet.findOne({ accession }).lean();
   if (cached) return toPublic(cached, true);
 
   const mane = await getManeTranscript(gene);
-  if (!mane) {
-    return toPublic({
-      accession,
-      gene,
-      maneTranscript: null,
-      variants: [],
-      clinvarTotal: 0,
-      clinvarTruncated: false,
-      fetchedAt: new Date(),
-    }, false);
-  }
+  if (!mane) return noVariants(accession, gene);
 
   const [gnomadVariants, clinvar] = await Promise.all([
     getGnomadVariants({ ensemblId: mane.ensemblId, sequence }),

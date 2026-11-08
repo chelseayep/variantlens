@@ -11,6 +11,8 @@ const proteinSchema = new mongoose.Schema({
     accession: { type: String, required: true, unique: true },
     id: { type: String, required: true },
     gene: { type: String, required: true },
+    // NCBI taxonomy ID, e.g. 9606 for human.
+    taxonId: { type: Number, default: null },
     length: { type: Number, required: true },
     sequence: { type: String, required: true },
     features: { type: [featureSchema], required: true },

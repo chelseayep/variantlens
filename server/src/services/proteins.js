@@ -6,6 +6,7 @@ function toPublic(doc) {
     accession: doc.accession,
     id: doc.id,
     gene: doc.gene,
+    taxonId: doc.taxonId,
     length: doc.length,
     sequence: doc.sequence,
     features: doc.features,
@@ -14,10 +15,16 @@ function toPublic(doc) {
 
 async function getProtein(accession) {
   const cached = await Protein.findOne({ accession }).lean();
-  if (cached) return toPublic(cached);
+  // Entries cached before taxonId was stored are refetched once.
+  if (cached && cached.taxonId !== undefined) return toPublic(cached);
 
   const fresh = await fetchProtein(accession);
   if (!fresh) return null;
+
+  if (cached) {
+    await Protein.replaceOne({ _id: cached._id }, fresh);
+    return toPublic(fresh);
+  }
 
   try {
     const saved = await Protein.create(fresh);
