@@ -18,7 +18,7 @@ const pair = (value) => {
 const sameList = (a, b) => a.length === b.length && a.every((x, i) => x === b[i]);
 
 /** Query string for a view, without the leading "?". */
-export function encodeView({ accession, model, selection, filters = {}, colorMode }) {
+export function encodeView({ accession, model, selection, filters = {}, colorMode, range }) {
   const params = new URLSearchParams();
   params.set('protein', accession);
   if (model && model !== 'esm2') params.set('model', model);
@@ -27,7 +27,10 @@ export function encodeView({ accession, model, selection, filters = {}, colorMod
     if (selection.alt) params.set('alt', selection.alt);
   }
   if (colorMode && colorMode !== DEFAULT_COLOR_MODE) params.set('color', colorMode);
-
+  if (range) {
+    params.set('from', range.from);
+    params.set('to', range.to);
+  }
   const f = { ...DEFAULT_FILTERS, ...filters };
   if (f.scoreRange) params.set('score', f.scoreRange.map((n) => +n.toFixed(2)).join(','));
   if (!sameList(f.alphaMissenseRange, DEFAULT_FILTERS.alphaMissenseRange)) {
@@ -57,6 +60,9 @@ export function decodeView(search) {
   const alt = params.get('alt')?.toUpperCase();
   const selection =
     position > 0 ? { position, alt: alt && AMINO_ACIDS.includes(alt) ? alt : null } : null;
+  const from = Number.parseInt(params.get('from'), 10);
+  const to = Number.parseInt(params.get('to'), 10);
+  const range = from >= 1 && to > from ? { from, to } : null;
 
   const filters = {};
   const score = pair(params.get('score'));
@@ -73,7 +79,7 @@ export function decodeView(search) {
   const af = pair(params.get('af'));
   if (af) filters.afExponentRange = af;
 
-  return { accession, model, selection, filters, colorMode };
+  return { accession, model, selection, filters, colorMode, range };
 }
 
 /** Query string for a view's router URL: like `encodeView`, minus the accession. */
