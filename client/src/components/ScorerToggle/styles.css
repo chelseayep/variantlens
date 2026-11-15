@@ -21,8 +21,13 @@
   transition: background-color 180ms, color 180ms, box-shadow 180ms;
 }
 
-.scorer-toggle button:hover {
+.scorer-toggle button:hover:not(:disabled) {
   color: var(--ink);
+}
+
+.scorer-toggle button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
 }
 
 .scorer-toggle button.is-on {
@@ -30,17 +35,6 @@
   color: var(--accent);
   font-weight: 600;
   box-shadow: 0 1px 3px rgba(21, 32, 28, 0.15);
-}
-
-.scorer-tag {
-  padding: 1px 6px;
-  border-radius: 999px;
-  background: #fff3d6;
-  color: #8a5a00;
-  font-size: 0.66rem;
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
 }
 
 .scorer-spinner {

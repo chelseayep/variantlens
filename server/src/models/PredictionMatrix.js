@@ -5,7 +5,7 @@ const ALPHABET = 'ACDEFGHIKLMNPQRSTVWY';
 const predictionMatrixSchema = new mongoose.Schema({
     accession: { type: String, required: true },
     sequenceHash: { type: String, required: true },
-    model: { type: String, required: true, enum: ['blosum62', 'esm2'] },
+    model: { type: String, required: true, enum: ['blosum62', 'esm2', 'alphamissense'] },
     modelVersion: { type: String, required: true },
     length: { type: Number, required: true },
     alphabet: {

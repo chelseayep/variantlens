@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import Search from '../components/Search';
 import Heatmap from '../components/Heatmap/Heatmap';
 import StructureViewer from '../components/StructureViewer/StructureViewer';
@@ -11,39 +12,59 @@ import ScoreComparison from '../components/ScoreComparison/ScoreComparison';
 import SaveMenu from '../components/SaveShare/SaveMenu';
 import ShareMenu from '../components/SaveShare/ShareMenu';
 import useProtein from '../hooks/useProtein';
-import useEsm2 from '../hooks/useEsm2';
+import usePredictionMatrix from '../hooks/usePredictionMatrix';
 import useFilteredVariants from '../hooks/useFilteredVariants';
-import placeholderAlphaMissense from '../lib/placeholderAlphaMissense';
 import { residueColoring } from '../lib/residueColoring';
-import { decodeView, encodeView } from '../lib/viewLink';
+import { decodeViewPath, viewPath, viewQuery } from '../lib/viewLink';
 import { ViewStateProvider, useViewState } from '../state/ViewState';
 
 export default function Explorer() {
+  const accession = useParams().accession.toUpperCase();
+  const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+
   // A shared link or saved view to restore once its protein has loaded.
-  const [pendingView, setPendingView] = useState(() => decodeView(window.location.search));
+  const [pendingView, setPendingView] = useState(() =>
+    decodeViewPath(accession, searchParams.toString()),
+  );
   // Bumped to remount the view state when a saved view of the same protein opens.
   const [viewKey, setViewKey] = useState(0);
-  const [accession, setAccession] = useState(pendingView?.accession ?? null);
-  const [model, setModel] = useState(pendingView?.model ?? 'esm2');
-  // AlphaMissense is a client-side placeholder built from ESM-2 until the
-  // server serves the real scores, so it needs the ESM-2 matrix underneath.
-  const fetchModel = model === 'alphamissense' ? 'esm2' : model;
+  const [model, setModel] = useState(pendingView.model);
+
+  // A new protein (search, link, back button) restores whatever view its URL
+  // carries. Within one protein the URL follows the view, not the other way.
+  useEffect(() => {
+    const view = decodeViewPath(accession, searchParams.toString());
+    setPendingView(view);
+    setModel(view.model);
+  }, [accession]);
+
   const { protein, predictions, structure, variants, clinvarMeta, status, error, reload } =
-    useProtein(accession, fetchModel);
+    useProtein(accession, model);
+
+  // AlphaMissense covers human proteins only, so a link asking for it on
+  // anything else falls back to ESM-2.
+  useEffect(() => {
+    if (model === 'alphamissense' && status.predictions === 'error') setModel('esm2');
+  }, [model, status.predictions]);
 
   function handleSearch(next) {
-    if (!next) return;
-    setPendingView(null);
+    const acc = next?.trim().toUpperCase();
+    if (!acc) return;
     // Searching the same accession again retries it, e.g. after a timeout.
-    if (next === accession) reload();
-    else setAccession(next);
+    if (acc === accession) reload();
+    else navigate(`/protein/${acc}`);
   }
 
   function openView(view) {
-    setPendingView(view);
-    setModel(view.model);
-    setViewKey((k) => k + 1);
-    if (view.accession !== accession?.toUpperCase()) setAccession(view.accession);
+    navigate(viewPath(view));
+    // Another protein is restored by the accession effect. Setting state here
+    // would remount the current protein first, and its URL write would win.
+    if (view.accession === accession) {
+      setPendingView(view);
+      setModel(view.model);
+      setViewKey((k) => k + 1);
+    }
   }
 
   const initialView =
@@ -82,18 +103,8 @@ export default function Explorer() {
         </p>
       )}
 
-      {!loadingMessage && !protein && !error && (
-        <div className="explorer-empty">
-          <p>No protein loaded yet.</p>
-          <p className="explorer-empty-hint">
-            Examples: <button type="button" className="text-button" onClick={() => handleSearch('Q96CV9')}>Q96CV9</button>
-            {' · '}
-            <button type="button" className="text-button" onClick={() => handleSearch('P38398')}>P38398</button>
-          </p>
-        </div>
-      )}
-
-      {protein && predictions && (
+      {/* For one render after navigating, the hook still holds the previous protein. */}
+      {protein && predictions && protein.accession.toUpperCase() === accession && (
         <ViewStateProvider
           key={`${accession}:${viewKey}`}
           storageKey={`ve.customTracks.${protein.accession}`}
@@ -140,17 +151,16 @@ function ProteinView({
     return byKey;
   }, [variants]);
 
-  const esm2 = useEsm2(protein.accession, predictions);
-  const alphaMissense = useMemo(
-    () => (esm2 ? placeholderAlphaMissense(esm2, sequence) : null),
-    [esm2, sequence],
-  );
-  const shown = model === 'alphamissense' && alphaMissense ? alphaMissense : predictions;
-  const filter = useFilteredVariants({ matrix: shown, alphaMissense, sequence, variantByKey });
-  const scorer = SCORERS.find((s) => s.id === shown.model);
+  const esm2 = usePredictionMatrix(protein.accession, 'esm2', predictions).matrix;
+  const am = usePredictionMatrix(protein.accession, 'alphamissense', predictions);
+  const alphaMissense = am.matrix;
+  // While a new scorer loads, `predictions` is still the previous one, so the
+  // heatmap stays up and labels follow `predictions.model`, not `model`.
+  const filter = useFilteredVariants({ matrix: predictions, alphaMissense, sequence, variantByKey });
+  const scorer = SCORERS.find((s) => s.id === predictions.model);
 
-  // The structure is always coloured from ESM-2: the AlphaMissense scores are
-  // placeholders and shouldn't drive the most eye-catching view.
+  // The structure is always coloured from ESM-2, so it doesn't change when
+  // switching scorers.
   const [colorMode, setColorMode] = useState(initialColorMode ?? 'mean');
   const selectedAlt = selection?.alt ?? null;
   const effectiveColorMode = colorMode === 'alt' && !selectedAlt ? 'mean' : colorMode;
@@ -165,10 +175,12 @@ function ProteinView({
   );
 
   // Keep the address bar on the current view, so a refresh or a copied URL
-  // reopens it. replaceState, so slider drags don't fill the back history.
-  const query = encodeView(view);
+  // reopens it. replace, so slider drags don't fill the back history.
+  const [, setSearchParams] = useSearchParams();
+  const query = viewQuery(view);
   useEffect(() => {
-    window.history.replaceState(null, '', `?${query}`);
+    setSearchParams(query, { replace: true });
+    // Not a dependency: setSearchParams changes identity whenever the URL does.
   }, [query]);
 
   function changeModel(next) {
@@ -187,9 +199,8 @@ function ProteinView({
           </span>
         </div>
         <div className="protein-flags">
-          <span className="flag">{scorer?.label ?? shown.model}</span>
-          {shown.placeholder && <span className="flag flag-demo">demo data</span>}
-          {shown.cached && <span className="flag flag-muted">cached</span>}
+          <span className="flag">{scorer?.label ?? predictions.model}</span>
+          {predictions.cached && <span className="flag flag-muted">cached</span>}
           {status.variants === 'loading' && <span className="flag flag-muted">loading variants…</span>}
           {status.variants === 'error' && <span className="flag flag-muted">variants unavailable</span>}
           {status.variants === 'ready' && (
@@ -212,11 +223,12 @@ function ProteinView({
             value={model}
             onChange={changeModel}
             busy={status.predictions === 'loading'}
+            disabledIds={am.unavailable ? ['alphamissense'] : []}
           />
         </div>
         <Heatmap
           sequence={sequence}
-          predictions={shown}
+          predictions={predictions}
           variantByKey={variantByKey}
           filter={filter}
         />
@@ -225,10 +237,11 @@ function ProteinView({
       <CustomTracks sequence={sequence} />
 
       <Filters
-        matrix={shown}
+        matrix={predictions}
         sequence={sequence}
         result={filter}
         alphaMissenseAvailable={Boolean(alphaMissense)}
+        alphaMissenseUnavailable={am.unavailable}
       />
 
       <div className="explorer-split">
@@ -251,7 +264,7 @@ function ProteinView({
           {selection?.alt ? (
             <EvidencePanel
               sequence={sequence}
-              predictions={shown}
+              predictions={predictions}
               variantByKey={variantByKey}
               clinvarTruncated={clinvarMeta.truncated}
               clinvarTotal={clinvarMeta.total}
@@ -289,10 +302,7 @@ function ProteinView({
 
       <section className="panel panel-spaced">
         <div className="panel-heading">
-          <h2>
-            ESM-2 vs AlphaMissense
-            <span className="demo-tag">placeholder AlphaMissense</span>
-          </h2>
+          <h2>ESM-2 vs AlphaMissense</h2>
           <p>
             One dot per substitution. Shaded corners are where the two scorers disagree. Click a dot
             to select it everywhere.
@@ -307,7 +317,9 @@ function ProteinView({
             filter={filter}
           />
         ) : (
-          <p className="panel-placeholder">Loading ESM-2 scores…</p>
+          <p className="panel-placeholder">
+            {am.unavailable ? 'No AlphaMissense scores for this protein.' : 'Loading scores…'}
+          </p>
         )}
       </section>
     </div>
