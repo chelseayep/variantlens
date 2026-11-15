@@ -33,6 +33,7 @@ function toProtein(entry) {
     accession: entry.primaryAccession,
     id: entry.uniProtkbId,
     gene,
+    taxonId: entry.organism?.taxonId ?? null,
     length: entry.sequence.length,
     sequence,
     features,
@@ -50,4 +51,4 @@ async function fetchProtein(accession) {
   return toProtein(await response.json());
 }
 
-module.exports = { fetchProtein };
+module.exports = { fetchProtein, toProtein };

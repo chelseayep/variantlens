@@ -51,6 +51,7 @@ router.get('/:accession/variants', async (req, res) => {
             accession: protein.accession,
             gene: protein.gene,
             sequence: protein.sequence,
+            taxonId: protein.taxonId,
         });
         res.status(200).json(variants);
     } catch (err) {
