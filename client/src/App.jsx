@@ -1,47 +1,46 @@
-import { useState } from 'react';
+import { Link, NavLink, Route, Routes, useLocation } from 'react-router-dom';
+import Landing from './pages/Landing';
 import Explorer from './pages/Explorer';
 import Info from './pages/Info';
-
-const PAGES = [
-  { id: 'explorer', label: 'Explorer' },
-  { id: 'info', label: 'Info' },
-];
+import NotFound from './pages/NotFound';
 
 export default function App() {
-  const [page, setPage] = useState('explorer');
+  const { pathname } = useLocation();
+  const onExplorer = pathname === '/' || pathname.startsWith('/protein/');
 
   return (
     <div className="app-shell">
       <header className="app-header">
-        <div className="brand">
+        <Link to="/" className="brand">
           <span className="brand-mark" aria-hidden="true" />
           <div>
             <p className="brand-name">VariantLens</p>
-            {/* <p className="brand-tag">Sequence · structure · clinical evidence</p> */}
           </div>
-        </div>
+        </Link>
         <nav className="app-nav" aria-label="Primary">
-          {PAGES.map(({ id, label }) => (
-            <button
-              key={id}
-              type="button"
-              className={page === id ? 'nav-link is-active' : 'nav-link'}
-              onClick={() => setPage(id)}
-              aria-current={page === id ? 'page' : undefined}
-            >
-              {label}
-            </button>
-          ))}
+          <Link
+            to="/"
+            className={onExplorer ? 'nav-link is-active' : 'nav-link'}
+            aria-current={onExplorer ? 'page' : undefined}
+          >
+            Explorer
+          </Link>
+          <NavLink to="/info" className={({ isActive }) => (isActive ? 'nav-link is-active' : 'nav-link')}>
+            Info
+          </NavLink>
         </nav>
       </header>
 
       <main className="app-main">
-        {page === 'explorer' ? <Explorer /> : <Info />}
+        <Routes>
+          <Route path="/" element={<Landing />} />
+          <Route path="/protein/:accession" element={<Explorer />} />
+          <Route path="/info" element={<Info />} />
+          <Route path="*" element={<NotFound />} />
+        </Routes>
       </main>
-
       <footer className="app-footer">
         <span>IT5007 course project · Group 4</span>
-        <span>Phase 3 complete · mid-stage review</span>
       </footer>
     </div>
   );
