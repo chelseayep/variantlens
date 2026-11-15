@@ -27,10 +27,6 @@ export default function SequenceNavigator({ length }) {
     setVisibleRange(next.from === 1 && next.to === length ? null : next);
   }
 
-  function positionAt(clientX) {
-    const box = trackRef.current.getBoundingClientRect();
-    return positionAtClientX(clientX, trackRef.current.getBoundingClientRect(), 1, length);
-  }
 
   function startDrag(kind) {
     return (event) => {

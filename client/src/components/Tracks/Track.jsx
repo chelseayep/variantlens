@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { positionAt } from '../../lib/range';
+import { positionAtClientX } from '../../lib/range';
 import { useViewState } from '../../state/ViewState';
 
 export default function Track({ label, from, to, height = 24, tooltip, children }) {
@@ -9,7 +9,7 @@ export default function Track({ label, from, to, height = 24, tooltip, children 
     const x = (position) => ((position - from) / span) * 100;
     const selected = selection?.position;
     const at = (event) =>
-      positionAt(event.clientX, event.currentTarget.getBoundingClientRect(), from, to);
+      positionAtClientX(event.clientX, event.currentTarget.getBoundingClientRect(), from, to);
     return (
       <div className="track">
         <span className="track-label">{label}</span>
