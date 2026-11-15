@@ -24,6 +24,12 @@
       "url": "https://alphafold.ebi.ac.uk/files/AF-P38398-F1-model_v6.cif"
     },
     {
+      "file": "alphafold/P38398.confidence.json",
+      "bytes": 54584,
+      "source": "AlphaFold DB",
+      "url": "https://alphafold.ebi.ac.uk/files/AF-P38398-F1-confidence_v6.json"
+    },
+    {
       "file": "alphafold/P38398.alphamissense.csv",
       "bytes": 683528,
       "source": "AlphaMissense (via AlphaFold DB)",

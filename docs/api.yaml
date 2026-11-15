@@ -211,6 +211,14 @@ components:
           description: Coordinate file for Mol*. Per-residue pLDDT is the B-factor column.
           example: https://alphafold.ebi.ac.uk/files/AF-Q96CV9-F1-model_v6.cif
         meanPlddt: { type: number, example: 77.25 }
+        plddt:
+          type: array
+          nullable: true
+          description: |
+            Per-residue pLDDT (0–100), where plddt[i] is residue i + 1.
+            Null when AlphaFold's confidence file could not be fetched.
+          items: { type: number, nullable: true }
+          example: [40.41, 41.69, 41.69, 45.0]
 
     Variants:
       type: object

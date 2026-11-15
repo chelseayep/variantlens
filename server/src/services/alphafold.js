@@ -14,6 +14,22 @@ function toStructure(entry) {
   };
 }
 
+// Confidence file (plddtDocUrl) to per-residue pLDDT, where plddt[i] is
+// residue i + 1. Same shape as fixtures/alphafold/*.confidence.json.
+function toPlddt(doc) {
+  const { residueNumber, confidenceScore } = doc ?? {};
+  if (
+    !Array.isArray(residueNumber) ||
+    residueNumber.length === 0 ||
+    residueNumber.length !== confidenceScore?.length
+  ) {
+    throw new Error('AlphaFold confidence file is malformed');
+  }
+  const plddt = new Array(Math.max(...residueNumber)).fill(null);
+  residueNumber.forEach((n, i) => { plddt[n - 1] = confidenceScore[i]; });
+  return plddt;
+}
+
 const USER_AGENT = 'it5007-variant-explorer/0.1 (group4@example.com)';
 
 async function fetchEntry(accession) {
@@ -30,9 +46,26 @@ async function fetchEntry(accession) {
   return entry ?? null;
 }
 
-async function getStructure(accession) {
-  const entry = await fetchEntry(accession);
-  return entry ? toStructure(entry) : null;
+// Null rather than an error: the structure is still usable without the track.
+async function fetchPlddt(url) {
+  if (!url) return null;
+  try {
+    const response = await fetch(url, {
+      headers: { accept: 'application/json', 'user-agent': USER_AGENT },
+    });
+    if (!response.ok) throw new Error(`AlphaFold responded ${response.status}`);
+    return toPlddt(await response.json());
+  } catch (err) {
+    console.error(`pLDDT unavailable: ${err.message}`);
+    return null;
+  }
 }
 
-module.exports = { getStructure, fetchEntry, USER_AGENT };
+async function getStructure(accession) {
+  const entry = await fetchEntry(accession);
+  if (!entry) return null;
+  const structure = toStructure(entry);
+  return { ...structure, plddt: await fetchPlddt(entry.plddtDocUrl) };
+}
+
+module.exports = { getStructure, fetchEntry, toPlddt, USER_AGENT };
