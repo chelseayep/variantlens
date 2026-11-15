@@ -59,6 +59,7 @@ services:
     volumes:
       - ./server:/app
       - /app/node_modules
+      - ./fixtures:/fixtures:ro
     depends_on:
       mongo:
         condition: service_healthy

@@ -31,7 +31,13 @@ function scoreDomain(matrix, sequence) {
  * Filter controls. Every filter applies to all views at once; the matching is
  * done by useFilteredVariants, so this component only edits filter values.
  */
-export default function Filters({ matrix, sequence, result, alphaMissenseAvailable }) {
+export default function Filters({
+  matrix,
+  sequence,
+  result,
+  alphaMissenseAvailable,
+  alphaMissenseUnavailable,
+}) {
   const { filters: stored, setFilters, resetFilters } = useViewState();
   const filters = withDefaults(stored);
   const model = matrix.model;
@@ -123,9 +129,11 @@ export default function Filters({ matrix, sequence, result, alphaMissenseAvailab
             format={(v) => v.toFixed(2)}
             disabled={!alphaMissenseAvailable}
           />
-          <p className="filter-note">
-            {alphaMissenseAvailable ? 'Placeholder scores until the server endpoint lands.' : 'Loading…'}
-          </p>
+          {!alphaMissenseAvailable && (
+            <p className="filter-note">
+              {alphaMissenseUnavailable ? 'Not available for this protein.' : 'Loading…'}
+            </p>
+          )}
         </div>
 
         <div className="filter-group">
