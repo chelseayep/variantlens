@@ -62,7 +62,7 @@ paths:
           description: Scorer to run. Defaults to blosum62 when omitted.
           schema:
             type: string
-            enum: [blosum62, esm2]
+            enum: [blosum62, esm2, alphamissense]
             default: blosum62
       responses:
         "200":
@@ -70,6 +70,11 @@ paths:
           content:
             application/json:
               schema: { $ref: "#/components/schemas/Predictions" }
+        "404":
+          description: Protein not found, or no AlphaMissense scores exist for it (e.g. non-human proteins)
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
 
   /api/proteins/{accession}/structure:
     get:
@@ -164,27 +169,31 @@ components:
         length: { type: integer, example: 577 }
         model:
           type: string
-          enum: [blosum62, esm2]
+          enum: [blosum62, esm2, alphamissense]
           example: blosum62
         alphabet:
           type: string
           example: ACDEFGHIKLMNPQRSTVWY
           description: Row order of scores. Fixed, so the client can index it.
         scores:
+        type: array
+        description: |
+          Twenty rows, one per letter of alphabet, each of length `length`.
+          The scale depends on the model. blosum62 and esm2 give a log-likelihood
+          ratio where lower means less tolerated and the wild-type cell is 0.
+          alphamissense gives a pathogenicity probability from 0 to 1 where higher
+          means more damaging and the wild-type cell is null.
+          The example below is truncated to two rows and three columns.
+        items:
           type: array
-          description: |
-            Twenty rows, one per letter of alphabet, each of length `length`.
-            The wild-type cell is 0. Lower means less tolerated. The example below is truncated to two rows and three columns.
-          items:
-            type: array
-            items: { type: number }
-          example: [[0, -1, -3], [-2, 0, -4]]
+          items: { type: number, nullable: true }
+        example: [[0, -1, -3], [-2, 0, -4]]
         cached: { type: boolean, example: true }
         unscoredPositions:
           type: array
           items: { type: integer }
           example: []
-          description: 1-based positions the scorer left at zero.
+          description: 1-based positions the scorer has no score for.
 
     Structure:
       type: object
