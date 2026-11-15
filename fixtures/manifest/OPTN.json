@@ -24,6 +24,12 @@
       "url": "https://alphafold.ebi.ac.uk/files/AF-Q96CV9-F1-model_v6.cif"
     },
     {
+      "file": "alphafold/Q96CV9.confidence.json",
+      "bytes": 16565,
+      "source": "AlphaFold DB",
+      "url": "https://alphafold.ebi.ac.uk/files/AF-Q96CV9-F1-confidence_v6.json"
+    },
+    {
       "file": "alphafold/Q96CV9.alphamissense.csv",
       "bytes": 207513,
       "source": "AlphaMissense (via AlphaFold DB)",

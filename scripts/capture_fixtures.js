@@ -80,9 +80,17 @@ async function captureAlphaFold() {
     url: prediction.cifUrl,
   });
 
+  // Per-residue pLDDT for the sequence track, without parsing the mmCIF.
+  const confidence = await getJson(prediction.plddtDocUrl);
+  const confidenceBytes = await write(`alphafold/${ACCESSION}.confidence.json`, confidence, {
+    source: "AlphaFold DB",
+    url: prediction.plddtDocUrl,
+  });
+
   const lines = [
     `${prediction.entryId} v${prediction.latestVersion}, ` +
-      `mean pLDDT ${prediction.globalMetricValue}, cif ${kb(cifBytes)}`,
+      `mean pLDDT ${prediction.globalMetricValue}, cif ${kb(cifBytes)}, ` +
+      `confidence ${kb(confidenceBytes)}`,
   ];
 
   // AlphaMissense scores, when AFDB has them, are the precomputed predictor
