@@ -62,7 +62,6 @@
   .seqnav-handle-from {
     left: -4px;
   }
-  
   .seqnav-handle-to {
     right: -4px;
   }
@@ -94,4 +93,15 @@
   
   .seqnav-hint {
     margin-left: auto;
+  }
+
+  .track {
+    grid-template-columns: 80px 1fr;}
+
+  .track-body{
+    position: relative;
+  }
+  
+  .track-tooltip{
+    pointer-events: none;
   }
