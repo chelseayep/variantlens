@@ -56,13 +56,14 @@ const ViewStateContext = createContext(null);
 /**
  * `storageKey`, when given, persists custom tracks in localStorage under that
  * key, so an anonymous user's tracks survive a refresh.
- * `initial` ({ selection, filters }) restores a shared link or saved view.
+ * `initial` ({ selection, filters, range }) restores a shared link or saved view.
  */
 export function ViewStateProvider({ storageKey, initial, children }) {
   const [state, dispatch] = useReducer(reducer, storageKey, (key) => ({
     ...initialState,
     selection: initial?.selection ?? null,
     filters: initial?.filters ?? {},
+    visibleRange: initial?.range ?? null,
     customTracks: loadTracks(key),
   }));
 

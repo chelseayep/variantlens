@@ -28,10 +28,17 @@ const SCALES = {
  * cells that fail the current filters.
  */
 export default function Heatmap({ sequence, predictions, variantByKey, filter }) {
-  const { selection: selected, setSelection, customTracks } = useViewState();
+  const { selection: selected, setSelection, customTracks, visibleRange } = useViewState();
   const marks = useMemo(() => customMarks(customTracks), [customTracks]);
   const scrollRef = useRef(null);
-  const columns = sequence.length;
+  const length = sequence.length;
+  const from = visibleRange?.from ?? 1;
+  const to = visibleRange?.to ?? length;
+  // 0-based indices into the full sequence, for the residues on screen.
+  const visibleCols = useMemo(
+    () => Array.from({ length: to - from + 1 }, (_, i) => from - 1 + i),
+    [from, to],
+  );
   const rows = predictions.alphabet.split('');
   const scale = SCALES[predictions.model] ?? SCALES.default;
   const dimming = filter?.active;
@@ -66,11 +73,11 @@ export default function Heatmap({ sequence, predictions, variantByKey, filter })
       <div className="heatmap-scroll" ref={scrollRef}>
         <div
           className="heatmap"
-          style={{ gridTemplateColumns: `16px repeat(${columns}, 14px)` }}
+          style={{ gridTemplateColumns: `16px repeat(${visibleCols.length}, 14px)` }}
           onClick={handleClick}
         >
           <div />
-          {sequence.split('').map((aa, col) => (
+          {visibleCols.map((col) => (
             <div
               key={`h-${col}`}
               className={
@@ -83,23 +90,24 @@ export default function Heatmap({ sequence, predictions, variantByKey, filter })
                   ? { boxShadow: `inset 0 -3px 0 ${marks.columns.get(col + 1)}` }
                   : undefined
               }
-              title={`${aa}${col + 1}: click to select this residue`}
+              title={`${sequence[col]}${col + 1}: click to select this residue`}
               data-position={col + 1}
             >
-              {aa}
+              {sequence[col]}
             </div>
           ))}
           {rows.map((mutant, row) => (
             <Fragment key={mutant}>
               <div className="heatmap-rowhead">{mutant}</div>
-              {predictions.scores[row].map((score, col) => {
+              {visibleCols.map((col) => {
+                const score = predictions.scores[row][col];
                 const position = col + 1;
                 const key = `${position}${mutant}`;
                 const inSelectedColumn = selectedPosition === position;
                 const isSelected = inSelectedColumn && selected?.alt === mutant;
                 const hasEvidence = variantByKey?.has(key);
                 const dimmed =
-                  dimming && sequence[col] !== mutant && !filter.passes[row * columns + col];
+                  dimming && sequence[col] !== mutant && !filter.passes[row * length + col];
                 const trackColor = isSelected ? null : marks.cells.get(key);
 
                 const className = [

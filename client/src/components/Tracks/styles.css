@@ -1,0 +1,97 @@
+.seqnav {
+    margin-bottom: 12px;
+    user-select: none;
+  }
+  
+  .seqnav-ruler {
+    position: relative;
+    height: 16px;
+    color: var(--ink-muted);
+    font-size: 0.7rem;
+  }
+  
+  .seqnav-ruler span {
+    position: absolute;
+    transform: translateX(-50%);
+  }
+  
+  .seqnav-track {
+    position: relative;
+    height: 28px;
+    border-radius: 6px;
+    background: #eef2ef;
+    cursor: pointer;
+    /* Lets touch drags move the window instead of scrolling the page. */
+    touch-action: none;
+  }
+  
+  .seqnav-axis {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 50%;
+    height: 2px;
+    background: var(--line);
+  }
+  
+  .seqnav-window {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    min-width: 6px;
+    border: 1px solid var(--accent);
+    border-radius: 6px;
+    background: rgba(15, 107, 92, 0.16);
+    cursor: grab;
+  }
+  
+  .seqnav-window:active {
+    cursor: grabbing;
+  }
+  
+  .seqnav-handle {
+    position: absolute;
+    top: 3px;
+    bottom: 3px;
+    width: 8px;
+    border-radius: 4px;
+    background: var(--accent);
+    cursor: ew-resize;
+  }
+  
+  .seqnav-handle-from {
+    left: -4px;
+  }
+  
+  .seqnav-handle-to {
+    right: -4px;
+  }
+  
+  .seqnav-window:focus-visible,
+  .seqnav-handle:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+  
+  .seqnav-cursor {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 2px;
+    background: var(--danger);
+    pointer-events: none;
+  }
+  
+  .seqnav-readout {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    margin-top: 6px;
+    color: var(--ink-muted);
+    font-size: 0.78rem;
+  }
+  
+  .seqnav-hint {
+    margin-left: auto;
+  }

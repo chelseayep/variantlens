@@ -1,18 +1,9 @@
 import { useMemo, useState } from 'react';
 import AddTrackModal from './AddTrackModal';
 import { describeItem, nextTrackColor, trackPositions } from '../../lib/customTracks';
+import { rulerTicks } from '../../lib/range';
 import { useViewState } from '../../state/ViewState';
 import './styles.css';
-
-const TICK_STEPS = [10, 20, 50, 100, 200, 250, 500, 1000];
-
-function rulerTicks(length) {
-  const step = TICK_STEPS.find((s) => s >= length / 8) ?? 1000;
-  const ticks = [1];
-  for (let p = step; p < length - step / 3; p += step) ticks.push(p);
-  ticks.push(length);
-  return ticks;
-}
 
 function newId() {
   return globalThis.crypto?.randomUUID?.() ?? `track-${Date.now()}-${Math.random().toString(16).slice(2)}`;

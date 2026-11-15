@@ -9,6 +9,7 @@ import Filters from '../components/Filters/Filters';
 import CustomTracks from '../components/CustomTracks/CustomTracks';
 import ScorerToggle, { SCORERS } from '../components/ScorerToggle/ScorerToggle';
 import ScoreComparison from '../components/ScoreComparison/ScoreComparison';
+import SequenceNavigator from '../components/Tracks/SequenceNavigator';
 import SaveMenu from '../components/SaveShare/SaveMenu';
 import ShareMenu from '../components/SaveShare/ShareMenu';
 import useProtein from '../hooks/useProtein';
@@ -73,6 +74,7 @@ export default function Explorer() {
           ...pendingView,
           selection:
             pendingView.selection?.position <= protein.length ? pendingView.selection : null,
+          range: pendingView.range?.to <= protein.length ? pendingView.range : null,
         }
       : null;
 
@@ -140,7 +142,7 @@ function ProteinView({
   model,
   onModelChange,
 }) {
-  const { selection, filters, setFilters } = useViewState();
+  const { selection, filters, setFilters, visibleRange } = useViewState();
   const sequence = protein.sequence;
 
   const variantByKey = useMemo(() => {
@@ -170,8 +172,8 @@ function ProteinView({
   );
 
   const view = useMemo(
-    () => ({ accession: protein.accession, model, selection, filters, colorMode }),
-    [protein.accession, model, selection, filters, colorMode],
+    () => ({ accession: protein.accession, model, selection, filters, colorMode, range: visibleRange }),
+    [protein.accession, model, selection, filters, colorMode, visibleRange],
   );
 
   // Keep the address bar on the current view, so a refresh or a copied URL
@@ -226,6 +228,7 @@ function ProteinView({
             disabledIds={am.unavailable ? ['alphamissense'] : []}
           />
         </div>
+        <SequenceNavigator length={sequence.length} />
         <Heatmap
           sequence={sequence}
           predictions={predictions}
