@@ -1,13 +1,12 @@
-import { Link, NavLink, Route, Routes, useLocation } from 'react-router-dom';
+import { Link, Navigate, NavLink, Route, Routes } from 'react-router-dom';
 import Landing from './pages/Landing';
 import Explorer from './pages/Explorer';
-import Info from './pages/Info';
+import About from './pages/About';
 import NotFound from './pages/NotFound';
 
-export default function App() {
-  const { pathname } = useLocation();
-  const onExplorer = pathname === '/' || pathname.startsWith('/protein/');
+const navClass = ({ isActive }) => (isActive ? 'nav-link is-active' : 'nav-link');
 
+export default function App() {
   return (
     <div className="app-shell">
       <header className="app-header">
@@ -18,15 +17,11 @@ export default function App() {
           </div>
         </Link>
         <nav className="app-nav" aria-label="Primary">
-          <Link
-            to="/"
-            className={onExplorer ? 'nav-link is-active' : 'nav-link'}
-            aria-current={onExplorer ? 'page' : undefined}
-          >
-            Explorer
-          </Link>
-          <NavLink to="/info" className={({ isActive }) => (isActive ? 'nav-link is-active' : 'nav-link')}>
-            Info
+          <NavLink to="/" end className={navClass}>
+            Home
+          </NavLink>
+          <NavLink to="/about" className={navClass}>
+            About
           </NavLink>
         </nav>
       </header>
@@ -35,7 +30,8 @@ export default function App() {
         <Routes>
           <Route path="/" element={<Landing />} />
           <Route path="/protein/:accession" element={<Explorer />} />
-          <Route path="/info" element={<Info />} />
+          <Route path="/about" element={<About />} />
+          <Route path="/info" element={<Navigate to="/about" replace />} />
           <Route path="*" element={<NotFound />} />
         </Routes>
       </main>
