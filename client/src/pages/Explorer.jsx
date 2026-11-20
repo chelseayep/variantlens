@@ -18,6 +18,7 @@ import useFilteredVariants from '../hooks/useFilteredVariants';
 import { residueColoring } from '../lib/residueColoring';
 import { decodeViewPath, viewPath, viewQuery } from '../lib/viewLink';
 import { ViewStateProvider, useViewState } from '../state/ViewState';
+import SequenceTracks from '../components/Tracks/SequenceTracks'
 
 export default function Explorer() {
   const accession = useParams().accession.toUpperCase();
@@ -229,6 +230,13 @@ function ProteinView({
           />
         </div>
         <SequenceNavigator length={sequence.length} />
+        <SequenceTracks
+        sequence={sequence}
+        features={protein.features}
+        plddt={structure?.plddt ?? null}
+        variants={variants ?? []}
+        predictions={predictions}
+      />
         <Heatmap
           sequence={sequence}
           predictions={predictions}

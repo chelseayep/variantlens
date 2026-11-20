@@ -45,3 +45,9 @@ export function zoomRange(range, anchor, factor, length) {
   const from = clamp(Math.round(anchor - (anchor - range.from) * (next / span)), 1, length - next + 1);
   return { from, to: from + next - 1 };
 }
+
+/** Residue in an element that shows from…to across its width. */
+export function positionAtClientX(clientX, box, from, to) {
+  const span = to - from + 1;
+  return clamp(from + Math.floor(((clientX - box.left) / box.width) * span), from, to);
+}

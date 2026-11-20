@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef } from 'react';
-import { centerRange, moveRange, rulerTicks, zoomRange } from '../../lib/range';
+import { centerRange, moveRange, positionAtClientX, rulerTicks, zoomRange } from '../../lib/range';
 import { useViewState } from '../../state/ViewState';
+
 import './styles.css';
 
 /**
@@ -26,10 +27,6 @@ export default function SequenceNavigator({ length }) {
     setVisibleRange(next.from === 1 && next.to === length ? null : next);
   }
 
-  function positionAt(clientX) {
-    const box = trackRef.current.getBoundingClientRect();
-    return Math.min(Math.max(Math.floor(((clientX - box.left) / box.width) * length) + 1, 1), length);
-  }
 
   function startDrag(kind) {
     return (event) => {
