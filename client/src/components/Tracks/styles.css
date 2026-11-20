@@ -95,13 +95,107 @@
     margin-left: auto;
   }
 
-  .track {
-    grid-template-columns: 80px 1fr;}
-
-  .track-body{
-    position: relative;
+  .tracks {
+    display: grid;
+    gap: 4px;
+    margin-bottom: 12px;
   }
   
-  .track-tooltip{
+  .track {
+    display: grid;
+    grid-template-columns: 80px 1fr;
+    align-items: center;
+    gap: 8px;
+  }
+  
+  .track-label {
+    color: var(--ink-muted);
+    font-size: 0.72rem;
+    text-align: right;
+  }
+  
+  .track-body {
+    position: relative;
+    border-radius: 4px;
+    background: #f6f8f7;
+    cursor: pointer;
+  }
+  
+  .track-svg {
+    position: absolute;
+    inset: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+  
+  .track-tooltip {
+    position: absolute;
+    bottom: calc(100% + 4px);
+    z-index: 2;
+    padding: 2px 6px;
+    border-radius: 4px;
+    background: #1f2a27;
+    color: #fff;
+    font-size: 0.72rem;
+    white-space: nowrap;
+    transform: translateX(-50%);
     pointer-events: none;
+  }
+  
+  .track-feature {
+    position: absolute;
+    box-sizing: border-box;
+    overflow: hidden;
+    padding: 0 4px;
+    border: 1px solid var(--accent);
+    border-radius: 3px;
+    background: rgba(15, 107, 92, 0.18);
+    font-size: 0.66rem;
+    line-height: 12px;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+  
+  .track-site {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    min-width: 2px;
+    background: var(--accent);
+  }
+  
+  .track-lollipop {
+    position: absolute;
+    bottom: 0;
+    width: 1px;
+    background: var(--lollipop-color);
+    transform: translateX(-50%);
+  }
+  
+  .track-lollipop::after {
+    content: '';
+    position: absolute;
+    top: -3px;
+    left: -3px;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--lollipop-color);
+  }
+  
+  .track-af-bar {
+    fill: #5b6bbf;
+  }
+  
+  .track-score-line {
+    fill: none;
+    stroke: var(--danger);
+    stroke-width: 1.5;
+  }
+  
+  .track-empty {
+    margin: 0 0 0 88px;
+    color: var(--ink-muted);
+    font-size: 0.75rem;
   }
