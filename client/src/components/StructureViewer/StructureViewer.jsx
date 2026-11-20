@@ -83,6 +83,28 @@ function highlightResidue(plugin, position) {
   plugin.managers.camera.focusLoci(loci);
 }
 
+
+// Frames the camera on residues from…to.
+function focusRange(plugin, range) {
+  const structure =
+    plugin.managers.structure.hierarchy.current.structures[0]?.cell.obj?.data;
+  if (!structure) return;
+
+  const selection = Script.getStructureSelection(
+    (Q) =>
+      Q.struct.generator.atomGroups({
+        'residue-test': Q.core.rel.inRange([
+          Q.struct.atomProperty.macromolecular.label_seq_id(),
+          range.from,
+          range.to,
+        ]),
+      }),
+    structure,
+  );
+
+  if (StructureSelection.isEmpty(selection)) return;
+  plugin.managers.camera.focusLoci(StructureSelection.toLociWithSourceUnits(selection));
+}
 // Residue number (label_seq_id, 1-based like UniProt) under a click, or null for
 // clicks on empty space or on anything that is not a residue.
 function residueAt(loci) {
@@ -93,7 +115,7 @@ function residueAt(loci) {
 
 // residueColors: hex colours indexed by residue number, or null for pLDDT.
 export default function StructureViewer({ cifUrl, residueColors = null }) {
-  const { selection, setSelection, customTracks } = useViewState();
+  const { selection, setSelection, customTracks, visibleRange } = useViewState();
   const molColors = useMemo(
     () => residueColors?.map((hex) => (hex ? Color.fromHexStyle(hex) : null)) ?? null,
     [residueColors],
@@ -212,6 +234,24 @@ export default function StructureViewer({ cifUrl, residueColors = null }) {
       .then(() => paintTracks(viewer.plugin, customTracks))
       .catch((err) => console.error(err));
   }, [ready, customTracks]);
+
+  // Effect 5: frame the visible range. 
+  const framedRange = useRef(null);
+  useEffect(() => {
+    const viewer = viewerRef.current;
+    if (!ready || !viewer) return;
+    
+    // First load with no zoom: leave Mol*'s default framing alone.
+    if (!visibleRange && !framedRange.current) return;
+
+    const timer = setTimeout(() => {
+      framedRange.current = visibleRange;
+      if (visibleRange) focusRange(viewer.plugin, visibleRange);
+      else viewer.plugin.managers.camera.reset();
+    }, 250);
+
+    return () => clearTimeout(timer);
+  }, [ready, visibleRange?.from, visibleRange?.to]);
 
   return <div ref={containerRef} className="structure-viewer" />;
 }
