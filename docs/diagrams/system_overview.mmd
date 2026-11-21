@@ -1,0 +1,26 @@
+flowchart TB
+    subgraph Browser
+        C["<b>client/</b> — React 18 + Vite<br/>Landing · Explorer · About<br/>Heatmap · Tracks · Mol* 3D · Filters · Evidence · Scatter"]
+    end
+
+    subgraph Backend["Docker Compose network"]
+        S["<b>server/</b> — Express<br/>Resolve protein · Map coordinates · Merge evidence · Cache"]
+        I["<b>inference/</b> — FastAPI + PyTorch<br/>ESM-2 650M: sequence → 20×L matrix"]
+        M[("MongoDB<br/>proteins · predictionmatrices · variantsets")]
+    end
+
+    subgraph External["Public data APIs"]
+        U[UniProt REST]
+        A[AlphaFold DB API<br/>+ AlphaMissense CSV]
+        N[NCBI ClinVar<br/>E-utilities]
+        G[gnomAD GraphQL]
+    end
+
+    C -- "REST /api/..." --> S
+    C -. "mmCIF download (Mol*)" .-> A
+    S -- "POST /score" --> I
+    S <--> M
+    S --> U
+    S --> A
+    S --> N
+    S --> G

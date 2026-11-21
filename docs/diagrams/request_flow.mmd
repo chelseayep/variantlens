@@ -1,0 +1,44 @@
+sequenceDiagram
+    autonumber
+    participant B as Browser (useProtein hook)
+    participant S as Express server
+    participant DB as MongoDB
+    participant X as External APIs
+    participant I as Inference (ESM-2)
+
+    B->>S: GET /api/proteins/P38398
+    S->>DB: find Protein
+    alt cache miss
+        S->>X: UniProt REST
+        S->>DB: save Protein
+    end
+    S-->>B: sequence, gene, features
+
+    par predictions
+        B->>S: GET /predictions?model=esm2
+        S->>DB: find PredictionMatrix by sha256(sequence) + model + version
+        alt cache miss
+            S->>I: POST /score {sequence}
+            I-->>S: 20×L matrix (~10 s for 1863 aa)
+            S->>DB: save PredictionMatrix
+        end
+        S-->>B: matrix (cached: true/false)
+    and structure
+        B->>S: GET /structure
+        S->>X: AlphaFold prediction + confidence JSON
+        S-->>B: cifUrl, mean and per-residue pLDDT
+    and variants
+        B->>S: GET /variants
+        S->>DB: find VariantSet (7-day TTL)
+        alt cache miss
+            S->>X: gnomAD: MANE Select transcript
+            par
+                S->>X: gnomAD variants on that transcript
+            and
+                S->>X: ClinVar esearch + esummary (paced at 400 ms)
+            end
+            S->>S: map to UniProt residues, merge per substitution
+            S->>DB: save VariantSet
+        end
+        S-->>B: merged ClinVar + gnomAD variants
+    end
