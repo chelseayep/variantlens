@@ -1,9 +1,12 @@
+
 # VariantLens: Protein Variant Effect Explorer
+## IT5007 GROUP 7: Chelsea Yep 
 
 A full-stack web platform that helps clinicians and researchers triage **variants of uncertain significance (VUS)** by bringing sequence, structure, clinical annotations and live machine-learning predictions into one interactive dashboard.
 
 Search a protein by UniProt accession, explore every possible amino-acid substitution as a mutational heatmap scored live by ESM-2, compare it with AlphaMissense, overlay ClinVar and gnomAD evidence, inspect the AlphaFold structure in 3D, and share the exact view with a collaborator as a link.
 
+Video demo: https://youtu.be/UPlmtq_GgKk
 
 ---
 
