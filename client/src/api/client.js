@@ -73,4 +73,6 @@ export const api = {
     }),
   getStructure: (accession, options) => getJson(`${proteinPath(accession)}/structure`, options),
   getVariants: (accession, options) => getJson(`${proteinPath(accession)}/variants`, options),
+  searchProteins: (query, options) =>
+    getJson(`/api/search?q=${encodeURIComponent(query)}`, { timeoutMs: 20_000, ...options }),
 };

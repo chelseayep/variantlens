@@ -93,7 +93,8 @@ export default function Explorer() {
         <div>
           <h1>Explorer</h1>
           <p className="explorer-subtitle">
-            Search a UniProt accession to score substitutions and inspect evidence.
+            Search a gene, protein name or UniProt accession to score substitutions and inspect
+            evidence.
           </p>
         </div>
         <Search onSearch={handleSearch} />
