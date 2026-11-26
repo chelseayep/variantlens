@@ -10,6 +10,7 @@ const app = express();
 app.use(cors());
 app.use(express.json());
 app.use('/api/proteins', require('./routes/proteins'));
+app.use('/api/search', require('./routes/search'));
 
 app.get('/api/health', async (req, res) => {
   let inference = 'unknown';
