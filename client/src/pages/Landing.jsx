@@ -1,10 +1,24 @@
 import { Link, useNavigate } from 'react-router-dom';
+import { useEffect, useState } from 'react';
 import Search from '../components/Search';
+import { IS_DEMO, demoProteins } from '../api/demo';
 
 const EXAMPLES = [
   { accession: 'Q96CV9', gene: 'OPTN' },
   { accession: 'P38398', gene: 'BRCA1' },
 ];
+
+// The live site offers a couple of examples; the demo offers every bundled protein.
+function useExamples() {
+  const [examples, setExamples] = useState(IS_DEMO ? [] : EXAMPLES);
+  useEffect(() => {
+    if (!IS_DEMO) return undefined;
+    const controller = new AbortController();
+    demoProteins({ signal: controller.signal }).then(setExamples, () => {});
+    return () => controller.abort();
+  }, []);
+  return examples;
+}
 
 const USE_CASES = [
   {
@@ -56,6 +70,7 @@ const SOURCES = [
 
 export default function Landing() {
   const navigate = useNavigate();
+  const examples = useExamples();
 
   return (
     <div className="home">
@@ -68,11 +83,11 @@ export default function Landing() {
         <div className="home-search">
           <Search onSearch={(acc) => acc && navigate(`/protein/${acc.toUpperCase()}`)} />
           <p className="home-examples">
-            Try an example:{' '}
-            {EXAMPLES.map(({ accession, gene }, i) => (
+            {IS_DEMO ? 'Preloaded in this demo:' : 'Try an example:'}{' '}
+            {examples.map(({ accession, gene, why }, i) => (
               <span key={accession}>
                 {i > 0 && ' · '}
-                <Link to={`/protein/${accession}`} className="text-button">
+                <Link to={`/protein/${accession}`} className="text-button" title={why}>
                   {gene} ({accession})
                 </Link>
               </span>

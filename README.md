@@ -6,7 +6,8 @@ A full-stack web platform that helps clinicians and researchers triage **variant
 
 Search a protein by UniProt accession, explore every possible amino-acid substitution as a mutational heatmap scored live by ESM-2, compare it with AlphaMissense, overlay ClinVar and gnomAD evidence, inspect the AlphaFold structure in 3D, and share the exact view with a collaborator as a link.
 
-Video demo: https://youtu.be/UPlmtq_GgKk
+**Live demo:** https://chelseayep.github.io/variantlens/ (static, with five clinically important proteins preloaded)  
+**Video demo:** https://youtu.be/UPlmtq_GgKk
 
 ---
 
@@ -93,6 +94,22 @@ docker compose up --build
 Try the example proteins **OPTN** (`Q96CV9`) and **BRCA1** (`P38398`) from the landing page.
 
 The first start downloads the ESM-2 weights (~2.5 GB) into a Docker volume, which takes a few minutes; `/api/health` reports the inference service as down until the download finishes. Later starts reuse the cache and load in about 2 seconds. To develop with a much smaller model, set `ESM_MODEL=facebook/esm2_t12_35M_UR50D` in `.env`.
+
+### Static demo
+
+The client can also be built as a static site that needs no server, using real API responses saved for five proteins: **TP53**, **BRCA1**, **KRAS**, **PTEN** and **CFTR**. This is what runs on GitHub Pages; `.github/workflows/deploy-demo.yml` rebuilds it on every push to `main` that touches `client/`.
+
+```bash
+# with the stack running, refresh the snapshots in client/public/demo/
+node scripts/build_demo_data.js
+
+# build and preview the demo
+cd client
+VITE_DEMO=1 VITE_BASE=/variantlens/ npm run build
+VITE_BASE=/variantlens/ npx vite preview   # http://localhost:4173/variantlens/
+```
+
+In demo mode the API client (`client/src/api/demo.js`) reads the saved JSON instead of calling the server, search only finds the bundled proteins, and routes use `#/` so they work on static hosting. Edit `PROTEINS` in `scripts/build_demo_data.js` to change which proteins are included.
 
 ### Tests
 

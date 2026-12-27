@@ -1,14 +1,10 @@
 // Thin wrapper over fetch for the Express API. Every call either resolves to
 // parsed JSON or throws an ApiError, so components never check `res.ok`.
 
-export class ApiError extends Error {
-  constructor(message, { status = null, type = null } = {}) {
-    super(message);
-    this.name = 'ApiError';
-    this.status = status;
-    this.type = type;
-  }
-}
+import { ApiError } from './errors';
+import { IS_DEMO, demoApi } from './demo';
+
+export { ApiError };
 
 // The server reports failures as `{ type, title, status }`.
 async function errorFrom(response) {
@@ -62,7 +58,7 @@ export async function getJson(path, { signal, timeoutMs } = {}) {
 
 const proteinPath = (accession) => `/api/proteins/${encodeURIComponent(accession)}`;
 
-export const api = {
+const liveApi = {
   getProtein: (accession, options) => getJson(proteinPath(accession), options),
   getPredictions: (accession, model, options) =>
     getJson(`${proteinPath(accession)}/predictions?model=${encodeURIComponent(model)}`, {
@@ -76,3 +72,5 @@ export const api = {
   searchProteins: (query, options) =>
     getJson(`/api/search?q=${encodeURIComponent(query)}`, { timeoutMs: 20_000, ...options }),
 };
+
+export const api = IS_DEMO ? demoApi : liveApi;

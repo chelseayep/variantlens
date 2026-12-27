@@ -4,6 +4,7 @@
 // Saved views store `encodeView` output, so its format must stay readable.
 import { CLINVAR_CLASSES } from './colors';
 import { DATA_SOURCES, DEFAULT_FILTERS } from './filters';
+import { IS_DEMO } from '../api/demo';
 
 const MODELS = ['esm2', 'alphamissense'];
 const COLOR_MODES = ['plddt', 'mean', 'worst', 'fraction', 'alt'];
@@ -104,5 +105,6 @@ export function decodeViewPath(accession, search) {
 
 /** Absolute link that opens this view. */
 export function viewUrl(view) {
+  if (IS_DEMO) return `${window.location.origin}${import.meta.env.BASE_URL}#${viewPath(view)}`;
   return `${window.location.origin}${viewPath(view)}`;
 }

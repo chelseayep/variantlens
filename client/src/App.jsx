@@ -3,12 +3,21 @@ import Landing from './pages/Landing';
 import Explorer from './pages/Explorer';
 import About from './pages/About';
 import NotFound from './pages/NotFound';
+import { IS_DEMO } from './api/demo';
+
+const REPO_URL = 'https://github.com/chelseayep/variantlens';
 
 const navClass = ({ isActive }) => (isActive ? 'nav-link is-active' : 'nav-link');
 
 export default function App() {
   return (
     <div className="app-shell">
+      {IS_DEMO && (
+        <div className="demo-banner" role="note">
+          Static demo: TP53, BRCA1, KRAS, PTEN and CFTR are preloaded with real ESM-2, AlphaMissense, ClinVar and
+          gnomAD data. <a href={REPO_URL}>Run it locally with Docker</a> to score any protein live.
+        </div>
+      )}
       <header className="app-header">
         <Link to="/" className="brand">
           <span className="brand-mark" aria-hidden="true" />
@@ -36,7 +45,7 @@ export default function App() {
         </Routes>
       </main>
       <footer className="app-footer">
-        <span>VariantLens · <a href="https://github.com/chelseayep/variantlens">GitHub</a> · Apache-2.0</span>
+        <span>VariantLens · <a href={REPO_URL}>GitHub</a> · Apache-2.0</span>
       </footer>
     </div>
   );

@@ -7,6 +7,7 @@ const NCBI_EMAIL = process.env.NCBI_EMAIL || 'you@example.com';
 // NCBI allows 3 requests/second without an API key.
 const NCBI_DELAY_MS = 400;
 const ESUMMARY_BATCH = 100;
+const EUTILS_ATTEMPTS = 3;
 const CLINVAR_MAX = Number(process.env.CLINVAR_MAX || 3000);
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -19,11 +20,16 @@ async function eutils(endpoint, params) {
     email: NCBI_EMAIL,
     ...params,
   });
-  const response = await fetch(`${EUTILS}/${endpoint}?${query}`);
-  if (!response.ok) {
-    throw new Error(`ClinVar ${endpoint} responded ${response.status}`);
+  // E-utilities returns the odd transient 5xx; one of ~50 batches failing
+  // should not lose the whole gene.
+  for (let attempt = 1; ; attempt += 1) {
+    const response = await fetch(`${EUTILS}/${endpoint}?${query}`);
+    if (response.ok) return response.json();
+    if (response.status < 500 || attempt >= EUTILS_ATTEMPTS) {
+      throw new Error(`ClinVar ${endpoint} responded ${response.status}`);
+    }
+    await sleep(NCBI_DELAY_MS * 2 ** attempt);
   }
-  return response.json();
 }
 
 // "NM_001008212.2(OPTN):c.1634G>A (p.Arg545Gln)" -> { transcript: "NM_001008212", hgvsp: "p.Arg545Gln" }
