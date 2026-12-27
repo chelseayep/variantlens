@@ -30,7 +30,7 @@ function toPlddt(doc) {
   return plddt;
 }
 
-const USER_AGENT = 'it5007-variant-explorer/0.1 (group4@example.com)';
+const USER_AGENT = 'variantlens/0.1 (https://github.com/chelseayep/variantlens)';
 
 async function fetchEntry(accession) {
   const url = `https://alphafold.ebi.ac.uk/api/prediction/${encodeURIComponent(accession)}`;

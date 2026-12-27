@@ -1,0 +1,53 @@
+VariantLens
+Copyright 2026 Chelsea Yep
+
+This product is licensed under the Apache License, Version 2.0 (see LICENSE).
+
+VariantLens was originally developed as a course project for IT5007.
+
+-------------------------------------------------------------------------------
+Third-party software
+-------------------------------------------------------------------------------
+
+VariantLens depends on third-party open-source software, each under its own
+licence. A full list is in docs/3_features.md ("Borrowed code and libraries")
+and docs/5_legal_aspects.md. Notable components:
+
+  - Mol* (molstar)            MIT       Please cite Sehnal et al. (2021)
+  - React, React Router, Vite MIT
+  - Express, Mongoose, cors   MIT
+  - FastAPI, Pydantic         MIT
+  - PyTorch, NumPy, Uvicorn   BSD-3-Clause
+  - Hugging Face Transformers Apache-2.0
+
+-------------------------------------------------------------------------------
+Models
+-------------------------------------------------------------------------------
+
+  - ESM-2 (Meta AI), MIT licence. Weights are downloaded at runtime from
+    Hugging Face and are not redistributed in this repository.
+    Lin et al. (2023), Science 379:1123-1130.
+
+-------------------------------------------------------------------------------
+Data sources
+-------------------------------------------------------------------------------
+
+Data is fetched from each provider's public API at request time. Only small
+test fixtures under fixtures/ are committed.
+
+  - UniProt                   CC BY 4.0
+  - AlphaFold DB structures   CC BY 4.0
+                              Jumper et al. (2021); Varadi et al. (2024)
+  - AlphaMissense predictions CC BY 4.0, Google DeepMind
+                              Cheng et al. (2023). DeepMind states these
+                              predictions are not validated or approved for
+                              clinical use.
+  - ClinVar (NCBI)            Public domain; please cite ClinVar
+  - gnomAD                    CC0; please cite gnomAD
+
+-------------------------------------------------------------------------------
+Disclaimer
+-------------------------------------------------------------------------------
+
+VariantLens is provided for research and educational purposes only. It is not
+a medical device and must not be used as the sole basis for clinical decisions.

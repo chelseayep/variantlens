@@ -36,7 +36,7 @@ export default function App() {
         </Routes>
       </main>
       <footer className="app-footer">
-        <span>IT5007 course project · Group 4</span>
+        <span>VariantLens · <a href="https://github.com/chelseayep/variantlens">GitHub</a> · Apache-2.0</span>
       </footer>
     </div>
   );

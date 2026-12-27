@@ -51,9 +51,10 @@ services:
       PORT: 4000
       MONGO_URI: mongodb://mongo:27017/variant_explorer
       INFERENCE_URL: http://inference:8000
-      NCBI_TOOL: it5007-variant-explorer
+      NCBI_TOOL: variantlens
       NCBI_EMAIL: ${NCBI_EMAIL:?copy .env.example to .env and set a real contact address}
       ESM_MODEL: ${ESM_MODEL:-facebook/esm2_t33_650M_UR50D}
+      CLINVAR_MAX: 5000
     ports:
       - "4000:4000"
     volumes:

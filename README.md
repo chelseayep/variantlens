@@ -1,6 +1,6 @@
 
 # VariantLens: Protein Variant Effect Explorer
-## IT5007 GROUP 7: Chelsea Yep 
+Originally built by Chelsea Yep as a course project for IT5007.
 
 A full-stack web platform that helps clinicians and researchers triage **variants of uncertain significance (VUS)** by bringing sequence, structure, clinical annotations and live machine-learning predictions into one interactive dashboard.
 
@@ -128,3 +128,9 @@ docs/            Project report, OpenAPI contract, design references
 ## Disclaimer
 
 This software is provided for **research and educational purposes only**. It is not a medical device and must not be used as the sole basis for clinical decisions.
+
+---
+
+## License
+
+VariantLens is released under the [Apache License 2.0](LICENSE). Third-party software, model and data attributions are listed in [NOTICE](NOTICE).

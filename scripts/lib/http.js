@@ -1,8 +1,8 @@
 // Shared HTTP helpers for the scripts in this directory.
 
-const CONTACT_EMAIL = process.env.NCBI_EMAIL || "group4@example.com";
-const USER_AGENT = `it5007-variant-explorer/0.1 (${CONTACT_EMAIL})`;
-const NCBI_TOOL = "it5007-variant-explorer";
+const CONTACT_EMAIL = process.env.NCBI_EMAIL || "you@example.com";
+const USER_AGENT = `variantlens/0.1 (${CONTACT_EMAIL})`;
+const NCBI_TOOL = "variantlens";
 
 const TIMEOUT_MS = 30000;
 const MAX_ATTEMPTS = 3;

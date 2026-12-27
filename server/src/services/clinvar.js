@@ -1,8 +1,8 @@
 const { parseSubstitution } = require('./hgvs');
 
 const EUTILS = 'https://eutils.ncbi.nlm.nih.gov/entrez/eutils';
-const NCBI_TOOL = process.env.NCBI_TOOL || 'it5007-variant-explorer';
-const NCBI_EMAIL = process.env.NCBI_EMAIL || 'group4@example.com';
+const NCBI_TOOL = process.env.NCBI_TOOL || 'variantlens';
+const NCBI_EMAIL = process.env.NCBI_EMAIL || 'you@example.com';
 
 // NCBI allows 3 requests/second without an API key.
 const NCBI_DELAY_MS = 400;
