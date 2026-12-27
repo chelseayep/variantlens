@@ -17,6 +17,30 @@ paths:
             application/json:
               schema: { $ref: "#/components/schemas/Health" }
 
+  /api/search:
+    get:
+      summary: Resolve a gene symbol, protein name or accession to UniProt entries
+      description: |
+        An exact human gene symbol (reviewed entry) is returned on its own.
+        Otherwise reviewed entries whose gene or protein name matches are
+        returned, human first, at most 10. Results are cached for a week.
+      parameters:
+        - name: q
+          in: query
+          required: true
+          schema: { type: string, maxLength: 100, example: BRCA1 }
+      responses:
+        "200":
+          description: Matches, possibly empty
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/SearchResults" }
+        "400":
+          description: Missing or over-long query
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+
   /api/proteins/{accession}:
     get:
       summary: Protein sequence and annotations
@@ -139,6 +163,24 @@ components:
         title: { type: string, example: Protein not found }
         status: { type: integer, example: 404 }
         detail: { type: string }
+
+    SearchResults:
+      type: object
+      required: [query, results]
+      properties:
+        query: { type: string, example: BRCA1 }
+        results:
+          type: array
+          items:
+            type: object
+            required: [accession]
+            properties:
+              accession: { type: string, example: P38398 }
+              gene: { type: string, nullable: true, example: BRCA1 }
+              name: { type: string, nullable: true, example: Breast cancer type 1 susceptibility protein }
+              organism: { type: string, nullable: true, example: Human }
+              taxonId: { type: integer, nullable: true, example: 9606 }
+              length: { type: integer, nullable: true, example: 1863 }
 
     Protein:
       type: object

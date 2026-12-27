@@ -5,13 +5,14 @@ import { rulerTicks } from '../../lib/range';
 import { useViewState } from '../../state/ViewState';
 import './styles.css';
 
+
+
 function newId() {
   return globalThis.crypto?.randomUUID?.() ?? `track-${Date.now()}-${Math.random().toString(16).slice(2)}`;
 }
 
 /**
- * "Map your residues": user-supplied tracks drawn on the sequence axis, and
- * mirrored onto the heatmap (outlines) and the 3D structure (colour).
+ * "Map your residues": user-supplied tracks drawn on the sequence axis, and mirrored onto the heatmap (outlines) and the 3D structure (colour).
  */
 export default function CustomTracks({ sequence }) {
   const {

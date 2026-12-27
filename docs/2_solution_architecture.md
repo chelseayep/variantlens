@@ -37,6 +37,7 @@ The full contract, with example responses, is in [`api.yaml`](api.yaml) (OpenAPI
 | Endpoint | Returns | Back-end technologies involved |
 |---|---|---|
 | `GET /api/health` | Status of the server, MongoDB and the inference service | MongoDB, inference |
+| `GET /api/search?q=BRCA1` | UniProt entries matching a gene symbol, protein name or accession | UniProt, MongoDB |
 | `GET /api/proteins/:accession` | Canonical sequence, gene, taxon, UniProt features | UniProt, MongoDB |
 | `GET /api/proteins/:accession/predictions?model=esm2` | Live ESM-2 20 × L matrix | UniProt, inference (PyTorch), MongoDB |
 | `GET /api/proteins/:accession/predictions?model=alphamissense` | AlphaMissense 20 × L matrix, parsed from AlphaFold DB's CSV | UniProt, AlphaFold DB, MongoDB |
@@ -113,8 +114,10 @@ Colours, fonts and controls are defined once and reused:
 | Module | Responsibility |
 |---|---|
 | `routes/proteins.js` | The four `/api/proteins` routes and the shared error shape |
+| `routes/search.js` | `/api/search`: validates the query and returns matching entries |
 | `services/proteins.js` | Protein cache: MongoDB first, then UniProt |
-| `services/uniprot.js` | UniProt REST client: canonical sequence, gene, taxon, features |
+| `services/search.js` | Search cache: MongoDB first (keyed by the lower-cased query), then UniProt |
+| `services/uniprot.js` | UniProt REST client: canonical sequence, gene, taxon, features; name search (exact human gene first, then gene or protein name) |
 | `services/predictions.js` | Matrix cache; dispatches to the inference service (ESM-2) or the AlphaMissense parser |
 | `services/alphafold.js` | AlphaFold DB client: structure metadata and per-residue pLDDT |
 | `services/alphamissense.js` | Downloads and parses the AlphaMissense CSV into a 20 × L matrix, rejecting sequence-version mismatches |
@@ -122,7 +125,7 @@ Colours, fonts and controls are defined once and reused:
 | `services/clinvar.js` | NCBI E-utilities client: esearch + batched esummary, paced under 3 requests/second |
 | `services/variants.js` | Merges ClinVar and gnomAD per substitution, ranks ClinVar records by review status, caches the result |
 | `services/hgvs.js` | Parses HGVS protein changes (`p.Arg1699Trp`) into residue coordinates |
-| `models/` | Mongoose schemas: `Protein`, `PredictionMatrix`, `VariantSet` |
+| `models/` | Mongoose schemas: `Protein`, `PredictionMatrix`, `VariantSet`, `SearchResult` |
 
 ### Inference (`inference/app/`)
 

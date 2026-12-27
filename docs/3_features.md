@@ -20,6 +20,7 @@ This page lists what has been built, split into front-end and back-end features,
 | Feature | Details | Code |
 |---|---|---|
 | Accession search | Search from the landing page or the explorer header. Input is trimmed and upper-cased; empty input is ignored. Searching the current protein again retries it (for example after a timeout). | `components/Search.jsx` |
+| Name search | A gene symbol (`brca1`) or protein name (`optineurin`) is resolved through UniProt. An exact human gene opens straight away; otherwise a list of reviewed matches appears, human first, with accession, organism and length. No match shows an inline message. Results are cached in MongoDB for a week. | `components/Search.jsx`, `services/search.js` |
 | Example proteins | One-click links to OPTN (small, well-folded) and BRCA1 (large, heavily annotated in ClinVar). | `pages/Landing.jsx` |
 | Staged, cancellable loading | The protein loads first, then predictions, structure and variants load in parallel, each with its own status. Panels appear as their data arrives. Navigating away cancels in-flight requests (`AbortController`), so a slow response for an old protein can never overwrite a new one. | `hooks/useProtein.js` |
 | Timeouts and errors | A 90 s client timeout on scoring with a clear "try again" message. A missing structure or variant list shows an explanatory placeholder instead of breaking the page. | `api/client.js` |
@@ -165,7 +166,7 @@ There is no user authentication. Accounts and server-side workspaces were delibe
 
 These were scoped in the [roadmap](../ROADMAP.md) but are not in the current build:
 
-- Search by gene symbol (for example `BRCA1`) or by protein change (for example `p.Arg1699Trp`); search currently takes UniProt accessions only.
+- Search by protein change (for example `p.Arg1699Trp`); search currently takes accessions, gene symbols and protein names only.
 - Export of the heatmap, 3D view or filtered variant table.
 - Keyboard navigation inside the heatmap, dark mode, a first-visit guided tour, and per-panel error boundaries.
 - Server-side rate-limiting middleware and CI workflows.

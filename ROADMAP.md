@@ -1,6 +1,6 @@
 # Roadmap
 
-Working plan for the protein variant effect explorer. See `docs/plan.md` for the
+Working plan for the protein variant effect explorer. See `docs/0_proposal.md` for the
 scientific rationale; this file is about build order.
 
 ## Where things live
@@ -14,7 +14,7 @@ scientific rationale; this file is about build order.
 The last row matters more than it looks. Keeping `inference/` ignorant of
 biology metadata means it stays testable with a synthetic sequence, and ESM-2
 can be swapped for another scorer without touching the integration logic — which
-is the part `docs/plan.md` identifies as the project's actual contribution.
+is the part `docs/0_proposal.md` identifies as the project's actual contribution.
 
 ## How to sequence the work
 
@@ -154,8 +154,8 @@ points on its own.
 ### Build order
 
 Features 1 and 3 change how state flows through `Explorer.jsx`, and almost
-everything else plugs into them, so do them first. Feature 9 (auth) touches
-nothing on the client except the header, so it can run in parallel from day one.
+everything else plugs into them, so do them first. Feature 9 (saved views and
+share links) only needs the view state, so it can run in parallel from day one.
 
 ```
 1 Router ──► 3 Filters ──► 2 Tracks ──► 5 Custom track
@@ -164,7 +164,7 @@ nothing on the client except the header, so it can run in parallel from day one.
    ├──► 6 HGVS lookup
    └──► 7 Export, 8 Polish  (any time after 1)
 
-9 Auth + workspaces  (parallel, server-heavy)
+9 Saved views + share links  (parallel, client only)
 ```
 
 ### Shared groundwork
@@ -199,7 +199,6 @@ feature. It also closes the Phase 4 URL-state item.
       | `/` | Landing: search box, example proteins, short project pitch |
       | `/protein/:accession` | Explorer |
       | `/info` | Info / methods |
-      | `/workspaces`, `/workspaces/:id` | Saved workspaces (feature 9) |
       | `*` | 404 page with a link back to search |
 
 - [ ] Query params on `/protein/:accession` hold view state: `pos`, `alt`,
@@ -317,8 +316,7 @@ a real form, which the rubric's form-validation check needs.
   - [ ] The errors are listed with line numbers, and valid lines can still be kept.
 - [ ] A track name and colour picker. Several custom tracks are allowed.
 - [ ] Custom residues are highlighted in 3D and outlined in the heatmap.
-- [ ] Tracks persist in `localStorage` for anonymous users and are saved to a
-      workspace when signed in (feature 9).
+- [ ] Tracks persist in `localStorage`, per protein.
 - [ ] Reuse the parser from feature 6, so both share one HGVS grammar.
 
 **Done when:** uploading a CSV that contains one bad line shows that line's
@@ -388,46 +386,26 @@ lazy user who gives bad input should never see a blank page.
 **Done when:** a new user can follow the tour without help, and the explorer
 works with the keyboard alone.
 
-### 9. Authentication and saved workspaces
+### 9. Saved views and share links
 
-**Why:** the rubric awards points for authentication, a session kept across
-the site, and third-party login. It is also the first user-owned data, beyond
-cache documents.
+**Why:** a finding is only useful if it can be revisited and sent to a
+collaborator (`docs/0_proposal.md`). No accounts: views are saved in the browser,
+and a link carries a view to anyone else.
 
-- [ ] Server: Google OAuth with `passport` + `passport-google-oauth20`, and
-      `express-session` with `connect-mongo` so sessions live in the Mongo we
-      already run. GitHub login is optional.
-- [ ] Cookies: `httpOnly`, `sameSite=lax`, `secure` in production. Put the
-      session secret and OAuth keys in `.env`, and add them to `.env.example`.
-- [ ] Routes:
+- [x] The view (protein, scorer, selection, filters, 3D colouring) encodes to
+      readable query params, writing only non-default values
+      (`client/src/lib/viewLink.js`). Invalid values are dropped on read.
+- [x] The address bar tracks the current view with `replaceState`, so a refresh
+      or a copied URL reopens it. Feature 1 moves this into `useUrlState`.
+- [x] Share menu: the link, a Copy button with a manual-copy fallback, and chips
+      listing what the link includes.
+- [x] Save menu: name a view, list saved views across proteins, reopen or delete
+      them. Stored in `localStorage` (`client/src/lib/savedViews.js`).
+- [ ] Custom tracks (feature 5) in share links. They are too large for a URL,
+      so this would need a short server-side link store; only if time allows.
 
-      | Method | Path | Purpose |
-      |---|---|---|
-      | GET | `/api/auth/google`, `/api/auth/google/callback` | OAuth flow |
-      | GET | `/api/auth/me` | Current user, or 401 |
-      | POST | `/api/auth/logout` | End the session |
-      | GET, POST | `/api/workspaces` | List and create |
-      | GET, PATCH, DELETE | `/api/workspaces/:id` | Read, update and delete one |
-
-- [ ] A `requireAuth` middleware in `server/src/middleware/`. Workspace routes
-      check ownership, not just login.
-- [ ] Models:
-  - [ ] `User`: provider, providerId, name, email, avatar.
-  - [ ] `Workspace`: owner, name, accession, saved view state (the same params
-        as the URL), bookmarked variants with notes, and custom tracks
-        (feature 5).
-- [ ] Validate request bodies server-side as well, not only in the browser.
-- [ ] Client: a sign-in button and avatar menu in the header; an `AuthContext`
-      that loads `/api/auth/me` once; "Save to workspace" and a bookmark star in
-      the evidence panel; a `/workspaces` page listing saved items.
-- [ ] Everything except saving works signed out. Auth must not gate the core
-      explorer.
-- [ ] Tests: workspace routes reject other users' IDs and unauthenticated calls.
-- [ ] Add all of this to `docs/api.yaml`.
-
-**Done when:** a user signs in with Google, bookmarks a variant with a note,
-signs out and back in on another browser, and finds the bookmark there;
-a second account gets 404 on the first account's workspace ID.
+**Done when:** a saved view reopens with the same selection, filters and 3D
+colouring after a refresh, and a copied link opens it in another browser.
 
 ---
 
@@ -438,7 +416,6 @@ Every one of these goes in the README's "borrowed code / libraries" list.
 | Package | Where | For |
 |---|---|---|
 | `react-router-dom` | client | 1 |
-| `passport`, `passport-google-oauth20`, `express-session`, `connect-mongo` | server | 9 |
 | `d3-scale`, `d3-brush` (optional) | client | 2, 4. Hand-rolled SVG is fine too, and counts as original code. |
 
 Write the range slider, the tracks and the tour in-house: they are small, and
@@ -474,11 +451,12 @@ engineering, which is what the cuts protect.
 | PSSM / MMseqs2 baseline | Needs a 100 GB+ UniRef download locally, or a dependency on ColabFold's shared MMseqs2 queue. Delivers scientific comparison, not engineering. |
 | Scorer comparison and difference view | Only meaningful with a second scorer. *Partly revived in Phase 4b, feature 4*: AlphaMissense is precomputed third-party data, so it gives the comparison view a second source without running a second model. |
 | ProteinGym benchmarking | Separate dataset to acquire and wrangle. |
+| User accounts and server-side workspaces | Google OAuth, sessions, user-owned data and ownership checks are a large server feature in their own right. Feature 9 covers saving and sharing without them: views are saved in the browser and shared as links. |
 | DeepMSA2 | Considered and rejected: hundreds of GB of metagenomic databases, some not publicly downloadable, and it runs a folding model just to rank candidate alignments. Built for structure prediction, far beyond what a conservation score needs. |
 
 What survives from the ML side is the piece that is actually interesting and
 actually cheap: **live ESM-2 inference on arbitrary sequences**, measured at
-2.8 s for a 577-residue protein. That is still the claim in `docs/plan.md` that
+2.8 s for a 577-residue protein. That is still the claim in `docs/0_proposal.md` that
 the existing precomputed portals cannot match, and it costs one forward pass.
 
 ---
@@ -505,8 +483,8 @@ For Phase 4b, keep the same areas:
 |---|---|
 | 1 | Shared groundwork, 1 Router, 3 Filters, 8 Polish |
 | 2 | 2 Tracks, 5 Custom track, 7 Export (the Mol\* overpaint and screenshot work sits here too) |
-| 3 | 4 AlphaMissense service, 6 HGVS search endpoint, then helps with 9 |
-| 4 | 9 Auth and workspaces, after ESM-2 lands; the scatter plot for 4 |
+| 3 | 4 AlphaMissense service, 6 HGVS search endpoint |
+| 4 | 9 Saved views and share links, after ESM-2 lands; the scatter plot for 4 |
 
 Person 1's groundwork blocks everyone else on the client, so it goes first
 and should be small: a day or two, not a rewrite.
